@@ -90,7 +90,7 @@ const updateTaskStatus = (id: number, status: string) => {
         <div class="p-6 space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="font-mono text-xs font-semibold text-emerald-600">{{ project.project_code }}</div>
+                    <div class="font-mono text-xs font-semibold text-orange-600">{{ project.project_code }}</div>
                     <h1 class="text-2xl font-bold tracking-tight">{{ project.title }}</h1>
                     <Link :href="`/admin/clients/${project.client.id}`" class="text-sm text-muted-foreground hover:underline">
                         Client: {{ project.client.client_code }} — {{ project.client.name }}

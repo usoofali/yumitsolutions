@@ -121,7 +121,7 @@ const deleteService = (id: number) => {
                             <td class="px-4 py-3">
                                 <span
                                     class="rounded-full px-2 py-0.5 text-xs font-medium"
-                                    :class="svc.is_active ? 'bg-emerald-500/10 text-emerald-700' : 'bg-muted text-muted-foreground'"
+                                    :class="svc.is_active ? 'bg-orange-500/10 text-orange-700' : 'bg-muted text-muted-foreground'"
                                 >
                                     {{ svc.is_active ? 'Active' : 'Inactive' }}
                                 </span>

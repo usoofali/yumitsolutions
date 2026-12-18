@@ -108,7 +108,7 @@ const applyFilters = () => {
                 </div>
                 <div class="rounded-xl border bg-card p-4">
                     <div class="text-xs text-muted-foreground">Cash Received</div>
-                    <div class="mt-1 text-xl font-bold font-mono text-emerald-600">{{ summary.currency }} {{ Number(summary.cash_received).toLocaleString() }}</div>
+                    <div class="mt-1 text-xl font-bold font-mono text-orange-600">{{ summary.currency }} {{ Number(summary.cash_received).toLocaleString() }}</div>
                 </div>
                 <div class="rounded-xl border bg-card p-4">
                     <div class="text-xs text-muted-foreground">Outstanding Receivables</div>

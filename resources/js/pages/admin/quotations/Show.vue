@@ -46,7 +46,7 @@ const convertToInvoice = () => {
         <div class="p-6 max-w-5xl space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="font-mono text-xs font-semibold text-emerald-600 uppercase">{{ quotation.status }}</div>
+                    <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ quotation.status }}</div>
                     <h1 class="text-2xl font-bold tracking-tight">{{ quotation.quotation_number }}</h1>
                     <Link :href="`/admin/clients/${quotation.client.id}`" class="text-sm text-muted-foreground hover:underline">
                         {{ quotation.client.client_code }} — {{ quotation.client.name }}
@@ -71,7 +71,7 @@ const convertToInvoice = () => {
                     <button
                         v-if="['draft', 'sent'].includes(quotation.status)"
                         type="button"
-                        class="rounded-md border border-emerald-600 px-3 py-2 text-xs font-medium text-emerald-700"
+                        class="rounded-md border border-emerald-600 px-3 py-2 text-xs font-medium text-orange-700"
                         @click="updateStatus('accepted')"
                     >
                         Mark Accepted
@@ -79,7 +79,7 @@ const convertToInvoice = () => {
                     <Link
                         v-if="quotation.invoice"
                         :href="`/admin/invoices/${quotation.invoice.id}`"
-                        class="inline-flex items-center gap-1.5 rounded-md bg-emerald-600 px-3 py-2 text-xs font-medium text-white"
+                        class="inline-flex items-center gap-1.5 rounded-md bg-orange-600 px-3 py-2 text-xs font-medium text-white"
                     >
                         View Invoice {{ quotation.invoice.invoice_number }}
                     </Link>

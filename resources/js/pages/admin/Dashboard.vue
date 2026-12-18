@@ -69,7 +69,7 @@ const barData = computed(() => ({
         },
         {
             label: 'Clients',
-            backgroundColor: '#10b981',
+            backgroundColor: '#f97316',
             data: props.acquisitionTrend.clients,
         },
     ],
@@ -79,7 +79,7 @@ const doughnutData = computed(() => ({
     labels: Object.keys(props.projectStatusDistribution).map((k) => k.replace('_', ' ')),
     datasets: [
         {
-            backgroundColor: ['#10b981', '#0f172a', '#3b82f6', '#f59e0b', '#8b5cf6', '#ef4444'],
+            backgroundColor: ['#f97316', '#0f172a', '#3b82f6', '#f59e0b', '#8b5cf6', '#10b981'],
             data: Object.values(props.projectStatusDistribution),
         },
     ],
@@ -113,7 +113,7 @@ const doughnutData = computed(() => ({
                 <div class="rounded-xl border bg-card p-5">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Total Clients</span>
-                        <Building2 class="h-4 w-4 text-emerald-600" />
+                        <Building2 class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.total_clients }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">{{ stats.active_clients }} active clients</div>
@@ -122,7 +122,7 @@ const doughnutData = computed(() => ({
                 <div class="rounded-xl border bg-card p-5">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>New Enquiries</span>
-                        <Inbox class="h-4 w-4 text-emerald-600" />
+                        <Inbox class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.new_enquiries }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">Awaiting initial contact</div>
@@ -131,7 +131,7 @@ const doughnutData = computed(() => ({
                 <div class="rounded-xl border bg-card p-5">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Active Projects</span>
-                        <FolderKanban class="h-4 w-4 text-emerald-600" />
+                        <FolderKanban class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.active_projects }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">In delivery pipeline</div>
@@ -140,7 +140,7 @@ const doughnutData = computed(() => ({
                 <div class="rounded-xl border bg-card p-5">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Completed Projects</span>
-                        <CheckCircle2 class="h-4 w-4 text-emerald-600" />
+                        <CheckCircle2 class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.completed_projects }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">{{ stats.active_services }} active services</div>
@@ -172,7 +172,7 @@ const doughnutData = computed(() => ({
                 <div class="lg:col-span-7 rounded-xl border bg-card">
                     <div class="flex items-center justify-between px-6 py-4 border-b">
                         <h2 class="font-semibold">Recent Website Enquiries</h2>
-                        <Link href="/admin/leads" class="text-xs font-semibold text-emerald-600 hover:underline">
+                        <Link href="/admin/leads" class="text-xs font-semibold text-orange-600 hover:underline">
                             View all &rarr;
                         </Link>
                     </div>
@@ -182,7 +182,7 @@ const doughnutData = computed(() => ({
                                 <div class="font-medium">{{ lead.name }}</div>
                                 <div class="text-xs text-muted-foreground">{{ lead.reference_number }} &bull; {{ lead.service?.name ?? 'General' }}</div>
                             </div>
-                            <span class="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 capitalize">
+                            <span class="rounded-full bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-700 capitalize">
                                 {{ lead.status.replace('_', ' ') }}
                             </span>
                         </div>

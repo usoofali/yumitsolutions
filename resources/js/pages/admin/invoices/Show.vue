@@ -80,7 +80,7 @@ const submitCreditNote = () => {
         <div class="p-6 max-w-5xl space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <div class="font-mono text-xs font-semibold text-emerald-600 uppercase">{{ invoice.status.replace('_', ' ') }}</div>
+                    <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ invoice.status.replace('_', ' ') }}</div>
                     <h1 class="text-2xl font-bold tracking-tight">{{ invoice.invoice_number }}</h1>
                     <Link :href="`/admin/clients/${invoice.client.id}`" class="text-sm text-muted-foreground hover:underline">
                         {{ invoice.client.client_code }} — {{ invoice.client.name }}
@@ -117,7 +117,7 @@ const submitCreditNote = () => {
                         :href="whatsappReminderUrl"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-2 text-xs font-medium text-orange-700 hover:bg-emerald-50"
                     >
                         <MessageCircle class="h-3.5 w-3.5" />
                         WhatsApp
@@ -163,7 +163,7 @@ const submitCreditNote = () => {
                 <div class="border-t bg-muted/20 p-4 flex justify-end">
                     <dl class="w-64 space-y-1.5 text-sm">
                         <div class="flex justify-between"><dt>Total Payable</dt><dd class="font-mono font-semibold">{{ invoice.currency }} {{ Number(invoice.total_payable).toLocaleString() }}</dd></div>
-                        <div class="flex justify-between text-emerald-700"><dt>Amount Paid</dt><dd class="font-mono">{{ invoice.currency }} {{ Number(invoice.amount_paid).toLocaleString() }}</dd></div>
+                        <div class="flex justify-between text-orange-700"><dt>Amount Paid</dt><dd class="font-mono">{{ invoice.currency }} {{ Number(invoice.amount_paid).toLocaleString() }}</dd></div>
                         <div class="flex justify-between font-bold border-t pt-1.5"><dt>Outstanding Balance</dt><dd class="font-mono">{{ invoice.currency }} {{ Number(invoice.outstanding_balance).toLocaleString() }}</dd></div>
                     </dl>
                 </div>

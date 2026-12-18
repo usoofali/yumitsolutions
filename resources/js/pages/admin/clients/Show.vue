@@ -142,7 +142,7 @@ const uploadDocument = () => {
         <div class="p-6 space-y-6">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <div class="font-mono text-xs font-semibold text-emerald-600">{{ client.client_code }}</div>
+                    <div class="font-mono text-xs font-semibold text-orange-600">{{ client.client_code }}</div>
                     <h1 class="text-2xl font-bold tracking-tight">{{ client.name }}</h1>
                     <p class="text-sm text-muted-foreground capitalize">
                         {{ client.type }} &bull; {{ client.status }}
@@ -218,7 +218,7 @@ const uploadDocument = () => {
                 <!-- Documents Card -->
                 <div class="lg:col-span-5 rounded-xl border bg-card p-6 space-y-4">
                     <h2 class="font-semibold flex items-center gap-2">
-                        <FileText class="h-4 w-4 text-emerald-600" />
+                        <FileText class="h-4 w-4 text-orange-600" />
                         Client Documents
                     </h2>
                     <form class="space-y-3 border-b pb-4" @submit.prevent="uploadDocument">
@@ -249,7 +249,7 @@ const uploadDocument = () => {
                                 <div class="font-medium">{{ doc.title }}</div>
                                 <div class="text-muted-foreground capitalize">{{ doc.category }} &bull; {{ doc.original_name }}</div>
                             </div>
-                            <a :href="`/admin/documents/${doc.id}/download`" class="inline-flex items-center gap-1 text-emerald-600 hover:underline">
+                            <a :href="`/admin/documents/${doc.id}/download`" class="inline-flex items-center gap-1 text-orange-600 hover:underline">
                                 <Download class="h-3.5 w-3.5" />
                                 Download
                             </a>
@@ -263,10 +263,10 @@ const uploadDocument = () => {
             <div v-if="activeTab === 'projects'" class="rounded-xl border bg-card p-6 space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 class="font-semibold flex items-center gap-2">
-                        <FolderKanban class="h-4 w-4 text-emerald-600" />
+                        <FolderKanban class="h-4 w-4 text-orange-600" />
                         Client Projects
                     </h2>
-                    <Link href="/admin/projects" class="text-xs font-medium text-emerald-600 hover:underline">
+                    <Link href="/admin/projects" class="text-xs font-medium text-orange-600 hover:underline">
                         Manage Projects &rarr;
                     </Link>
                 </div>
@@ -349,7 +349,7 @@ const uploadDocument = () => {
             <div v-if="activeTab === 'communication'" class="grid lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-5 rounded-xl border bg-card p-6 space-y-4">
                     <h2 class="font-semibold flex items-center gap-2">
-                        <MessageSquarePlus class="h-4 w-4 text-emerald-600" />
+                        <MessageSquarePlus class="h-4 w-4 text-orange-600" />
                         Log Communication
                     </h2>
                     <form class="space-y-3" @submit.prevent="logCommunication">

@@ -189,14 +189,14 @@ const convertToClient = (lead: LeadItem, createProject: boolean) => {
                                 <Link
                                     v-if="selectedLead.converted_client_id"
                                     :href="`/admin/clients/${selectedLead.converted_client_id}`"
-                                    class="rounded-md border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-700"
+                                    class="rounded-md border border-emerald-500/40 bg-orange-500/10 px-3 py-2 text-xs font-semibold text-orange-700"
                                 >
                                     View Converted Client
                                 </Link>
                                 <button
                                     v-else
                                     type="button"
-                                    class="rounded-md border border-emerald-600 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+                                    class="rounded-md border border-emerald-600 px-3 py-2 text-xs font-semibold text-orange-700 hover:bg-emerald-50"
                                     @click="convertToClient(selectedLead, true)"
                                 >
                                     Convert to Client &amp; Project

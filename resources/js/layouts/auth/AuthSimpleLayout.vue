@@ -1,42 +1,59 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 import { home } from '@/routes';
+import type { CompanyProfile } from '@/types';
 
 defineProps<{
     title?: string;
     description?: string;
 }>();
+
+const page = usePage();
+const company = computed(() => page.props.company as CompanyProfile | undefined);
+const logoSrc = computed(() =>
+    company.value?.logo_path ? `/storage/${company.value.logo_path}` : '/images/yum-logo.png',
+);
 </script>
 
 <template>
-    <div
-        class="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10"
-    >
-        <div class="w-full max-w-sm">
-            <div class="flex flex-col gap-8">
-                <div class="flex flex-col items-center gap-4">
-                    <Link
-                        :href="home()"
-                        class="flex flex-col items-center gap-2 font-medium"
-                    >
-                        <div
-                            class="mb-1 flex h-9 w-9 items-center justify-center rounded-md"
-                        >
-                            <AppLogoIcon
-                                class="size-9 fill-current text-[var(--foreground)] dark:text-white"
-                            />
-                        </div>
-                        <span class="sr-only">{{ title }}</span>
+    <div class="yum-auth-texture flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+        <div class="w-full max-w-md space-y-6">
+            <div class="rounded-2xl border border-white/15 border-t-4 border-t-orange-500 bg-white/95 backdrop-blur-xl p-8 shadow-2xl text-slate-900">
+                <div class="flex flex-col items-center gap-4 mb-6">
+                    <Link :href="home()" class="flex flex-col items-center gap-2">
+                        <img
+                            :src="logoSrc"
+                            :alt="company?.company_name ?? 'YUM IT SOLUTIONS LIMITED'"
+                            class="h-16 w-auto object-contain"
+                        />
                     </Link>
-                    <div class="space-y-2 text-center">
-                        <h1 class="text-xl font-medium">{{ title }}</h1>
-                        <p class="text-center text-sm text-muted-foreground">
+                    <div class="text-center">
+                        <div class="text-xs font-bold uppercase tracking-widest text-orange-600">
+                            {{ company?.company_name ?? 'YUM IT SOLUTIONS LIMITED' }}
+                        </div>
+                        <h1 class="mt-1 text-xl font-bold tracking-tight text-slate-900">
+                            {{ title }}
+                        </h1>
+                        <p class="mt-1 text-sm text-slate-500">
                             {{ description }}
                         </p>
                     </div>
                 </div>
+
                 <slot />
+            </div>
+
+            <div class="text-center text-xs text-slate-400 space-y-1">
+                <p>
+                    {{ company?.tagline ?? 'Smart Solutions, Bold Innovations' }}
+                    <span v-if="company?.rc_number"> &bull; RC: {{ company.rc_number }}</span>
+                </p>
+                <p>
+                    <Link :href="home()" class="text-orange-400 hover:text-orange-300 underline-offset-4 hover:underline">
+                        &larr; Return to Corporate Website
+                    </Link>
+                </p>
             </div>
         </div>
     </div>

@@ -131,7 +131,7 @@ const submit = () => {
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">
                                     <div class="h-2 w-20 rounded-full bg-muted overflow-hidden">
-                                        <div class="h-full bg-emerald-600" :style="{ width: `${p.progress_percentage}%` }" />
+                                        <div class="h-full bg-orange-600" :style="{ width: `${p.progress_percentage}%` }" />
                                     </div>
                                     <span class="text-xs">{{ p.progress_percentage }}%</span>
                                 </div>

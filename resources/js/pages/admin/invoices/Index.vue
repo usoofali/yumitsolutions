@@ -183,7 +183,7 @@ const submit = () => {
                         <div class="space-y-2">
                             <div class="flex items-center justify-between">
                                 <label class="text-xs font-semibold uppercase">Line Items</label>
-                                <button type="button" class="text-xs font-medium text-emerald-600 hover:underline" @click="addItem">+ Add Item</button>
+                                <button type="button" class="text-xs font-medium text-orange-600 hover:underline" @click="addItem">+ Add Item</button>
                             </div>
                             <div v-for="(item, idx) in form.items" :key="idx" class="grid sm:grid-cols-12 gap-2 items-center">
                                 <select

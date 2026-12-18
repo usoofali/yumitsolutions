@@ -64,7 +64,7 @@ const addActivity = () => {
 
         <div class="p-6 max-w-5xl space-y-6">
             <div>
-                <div class="font-mono text-xs font-semibold text-emerald-600 uppercase">{{ ticket.ticket_reference }} &bull; {{ ticket.channel }}</div>
+                <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ ticket.ticket_reference }} &bull; {{ ticket.channel }}</div>
                 <h1 class="text-2xl font-bold tracking-tight">{{ ticket.title }}</h1>
                 <Link :href="`/admin/clients/${ticket.client.id}`" class="text-sm text-muted-foreground hover:underline">
                     {{ ticket.client.client_code }} — {{ ticket.client.name }}
