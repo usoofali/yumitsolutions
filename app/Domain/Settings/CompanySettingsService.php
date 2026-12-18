@@ -105,6 +105,34 @@ class CompanySettingsService
         $this->clearCache();
     }
 
+    /**
+     * Insert default settings only if their keys do not already exist (safe for production).
+     *
+     * @param  array<string, array{group: string, value: mixed, type?: string}>  $items
+     */
+    public function seedMissing(array $items): void
+    {
+        foreach ($items as $key => $item) {
+            $type = $item['type'] ?? (is_array($item['value']) ? 'json' : (is_bool($item['value']) ? 'boolean' : 'string'));
+            $rawValue = match ($type) {
+                'json' => json_encode($item['value']),
+                'boolean' => $item['value'] ? '1' : '0',
+                default => $item['value'] === null ? null : (string) $item['value'],
+            };
+
+            CompanySetting::query()->firstOrCreate(
+                ['key' => $key],
+                [
+                    'group' => $item['group'],
+                    'value' => $rawValue,
+                    'type' => $type,
+                ],
+            );
+        }
+
+        $this->clearCache();
+    }
+
     public function clearCache(): void
     {
         Cache::forget(self::CACHE_KEY);

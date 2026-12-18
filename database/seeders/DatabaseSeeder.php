@@ -11,6 +11,13 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             CompanySettingsSeeder::class,
+        ]);
+
+        if (app()->isProduction()) {
+            return;
+        }
+
+        $this->call([
             PublicContentSeeder::class,
             ExpenseCategorySeeder::class,
             MaintenancePackageSeeder::class,

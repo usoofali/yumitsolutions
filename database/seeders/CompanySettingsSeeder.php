@@ -9,7 +9,7 @@ class CompanySettingsSeeder extends Seeder
 {
     public function run(CompanySettingsService $settingsService): void
     {
-        $settingsService->setMany([
+        $items = [
             'company_name' => ['group' => 'general', 'value' => 'YUM IT SOLUTIONS LIMITED'],
             'rc_number' => ['group' => 'general', 'value' => '8042677'],
             'tagline' => ['group' => 'general', 'value' => 'Smart Solutions, Bold Innovations'],
@@ -29,6 +29,14 @@ class CompanySettingsSeeder extends Seeder
             'bank_accounts' => ['group' => 'finance', 'value' => [], 'type' => 'json'],
             'meta_title' => ['group' => 'seo', 'value' => 'YUM IT SOLUTIONS LIMITED — Smart Solutions, Bold Innovations'],
             'meta_description' => ['group' => 'seo', 'value' => 'We design, engineer and support technology solutions that help businesses streamline operations, protect their digital assets and grow with confidence.'],
-        ]);
+        ];
+
+        if (app()->isProduction()) {
+            $settingsService->seedMissing($items);
+
+            return;
+        }
+
+        $settingsService->setMany($items);
     }
 }
