@@ -6,20 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('payment_allocations', function (Blueprint $table) {
+        Schema::create('payment_allocations', function (Blueprint $table): void {
             $table->id();
+            $table->foreignId('payment_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('invoice_id')->constrained()->cascadeOnDelete();
+            $table->decimal('allocated_amount', 15, 2);
             $table->timestamps();
+
+            $table->unique(['payment_id', 'invoice_id']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('payment_allocations');

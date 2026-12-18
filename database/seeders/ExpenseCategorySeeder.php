@@ -2,16 +2,32 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\ExpenseCategory;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class ExpenseCategorySeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        //
+        $categories = [
+            'Hosting and Infrastructure',
+            'Domain Registration',
+            'Software Subscriptions',
+            'Internet and Communication',
+            'Office Rent',
+            'Equipment',
+            'Transportation',
+            'Staff Expenses',
+            'Marketing',
+            'Other Operational Expenses',
+        ];
+
+        foreach ($categories as $name) {
+            ExpenseCategory::query()->updateOrCreate(
+                ['slug' => Str::slug($name)],
+                ['name' => $name, 'is_active' => true],
+            );
+        }
     }
 }

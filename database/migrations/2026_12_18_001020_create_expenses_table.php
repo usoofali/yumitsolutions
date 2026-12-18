@@ -6,20 +6,26 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('expenses', function (Blueprint $table) {
+        Schema::create('expenses', function (Blueprint $table): void {
             $table->id();
+            $table->string('expense_reference')->unique();
+            $table->foreignId('expense_category_id')->constrained()->cascadeOnDelete();
+            $table->string('description');
+            $table->decimal('amount', 15, 2);
+            $table->string('currency', 3)->default('NGN');
+            $table->date('expense_date')->index();
+            $table->string('payment_method')->default('bank_transfer');
+            $table->string('vendor')->nullable();
+            $table->string('receipt_path')->nullable();
+            $table->text('notes')->nullable();
+            $table->foreignId('recorded_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('expenses');
