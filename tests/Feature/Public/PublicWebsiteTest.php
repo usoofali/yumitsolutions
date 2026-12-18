@@ -23,6 +23,7 @@ it('renders all public corporate website pages', function (string $uri): void {
     '/about',
     '/services',
     '/services/custom-business-software',
+    '/pricing',
     '/portfolio',
     '/portfolio/enterprise-operations-billing-platform',
     '/approach',

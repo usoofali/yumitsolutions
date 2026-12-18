@@ -29,7 +29,7 @@ it('serves NGN for Nigerian visitors and USD for foreign visitors', function ():
         );
 
     $this->withHeaders(['CF-IPCountry' => 'US'])
-        ->get('/services')
+        ->get('/pricing')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->where('visitorCurrency.code', 'USD')
