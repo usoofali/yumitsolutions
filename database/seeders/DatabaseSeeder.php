@@ -12,6 +12,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             CompanySettingsSeeder::class,
             PublicContentSeeder::class,
+            ExpenseCategorySeeder::class,
         ]);
     }
 }
