@@ -11,9 +11,13 @@ defineProps<{
 
 const page = usePage();
 const company = computed(() => page.props.company as CompanyProfile | undefined);
-const logoSrc = computed(() =>
-    company.value?.logo_path ? `/storage/${company.value.logo_path}` : '/images/yum-logo.png',
-);
+const logoSrc = computed(() => {
+    const path = company.value?.logo_path;
+    if (!path || path === 'branding/yum-logo.png') {
+        return '/images/yum-logo.png';
+    }
+    return `/storage/${path}`;
+});
 </script>
 
 <template>
