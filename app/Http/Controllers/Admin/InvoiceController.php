@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Domain\Auth\AuditLogger;
 use App\Domain\Finance\InvoiceService;
 use App\Domain\Settings\CompanySettingsService;
 use App\Http\Controllers\Controller;
@@ -9,10 +10,14 @@ use App\Models\Client;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\Service;
+use App\Notifications\InvoicePaymentReminderNotification;
+use App\Notifications\InvoiceSentToClientNotification;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -120,5 +125,62 @@ class InvoiceController extends Controller
         ]);
 
         return $pdf->download("{$invoice->invoice_number}.pdf");
+    }
+
+    public function sendEmail(Invoice $invoice): RedirectResponse
+    {
+        $invoice->loadMissing('client');
+        $email = $invoice->client->email;
+
+        if (blank($email)) {
+            return back()->withErrors(['email' => 'This client does not have an email address on file.']);
+        }
+
+        Notification::route('mail', $email)
+            ->notify(new InvoiceSentToClientNotification($invoice));
+
+        $invoice->client->communications()->create([
+            'project_id' => $invoice->project_id,
+            'user_id' => Auth::id(),
+            'channel' => 'email',
+            'subject' => "Invoice {$invoice->invoice_number} sent to client",
+            'summary' => "Sent Invoice {$invoice->invoice_number} ({$invoice->currency} {$invoice->total_payable}) to {$email}.",
+            'communicated_at' => now(),
+        ]);
+
+        AuditLogger::log('invoice.emailed', $invoice, ['email' => $email]);
+
+        return back()->with('success', "Invoice {$invoice->invoice_number} sent to {$email}.");
+    }
+
+    public function sendReminder(Invoice $invoice): RedirectResponse
+    {
+        $invoice->loadMissing('client');
+        $email = $invoice->client->email;
+
+        if (blank($email)) {
+            return back()->withErrors(['email' => 'This client does not have an email address on file.']);
+        }
+
+        $isOverdue = $invoice->status === 'overdue'
+            || ($invoice->due_date !== null && $invoice->due_date->isPast());
+
+        $type = $isOverdue ? 'overdue' : 'due';
+
+        Notification::route('mail', $email)
+            ->notify(new InvoicePaymentReminderNotification($invoice, $type));
+
+        $invoice->client->communications()->create([
+            'project_id' => $invoice->project_id,
+            'user_id' => Auth::id(),
+            'channel' => 'email',
+            'subject' => "Payment reminder sent for {$invoice->invoice_number}",
+            'summary' => "Sent {$type} payment reminder (Balance: {$invoice->currency} {$invoice->outstanding_balance}) to {$email}.",
+            'communicated_at' => now(),
+        ]);
+
+        AuditLogger::log('invoice.reminder_sent', $invoice, ['email' => $email, 'type' => $type]);
+
+        return back()->with('success', "Payment reminder for {$invoice->invoice_number} sent to {$email}.");
     }
 }

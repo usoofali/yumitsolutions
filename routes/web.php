@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\CalendarController as AdminCalendarController;
 use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\CommunicationController as AdminCommunicationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\InsightController as AdminInsightController;
 use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\MaintenanceController as AdminMaintenanceController;
 use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
@@ -16,6 +18,7 @@ use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
+use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
 use App\Http\Controllers\Public\ContactController;
 use App\Http\Controllers\Public\HomeController;
@@ -179,6 +182,12 @@ Route::prefix('admin')
         Route::get('/invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])
             ->middleware('permission:invoices.view')
             ->name('invoices.pdf');
+        Route::post('/invoices/{invoice}/send-email', [AdminInvoiceController::class, 'sendEmail'])
+            ->middleware('permission:invoices.update')
+            ->name('invoices.send-email');
+        Route::post('/invoices/{invoice}/send-reminder', [AdminInvoiceController::class, 'sendReminder'])
+            ->middleware('permission:invoices.update')
+            ->name('invoices.send-reminder');
 
         // Payments
         Route::get('/payments', [AdminPaymentController::class, 'index'])
@@ -212,6 +221,48 @@ Route::prefix('admin')
         Route::get('/reports/csv', [AdminReportController::class, 'exportCsv'])
             ->middleware('permission:reports.export')
             ->name('reports.csv');
+
+        // Maintenance Contracts
+        Route::get('/maintenance', [AdminMaintenanceController::class, 'index'])
+            ->middleware('permission:maintenance.view')
+            ->name('maintenance.index');
+        Route::post('/maintenance', [AdminMaintenanceController::class, 'store'])
+            ->middleware('permission:maintenance.create')
+            ->name('maintenance.store');
+        Route::get('/maintenance/{maintenance}', [AdminMaintenanceController::class, 'show'])
+            ->middleware('permission:maintenance.view')
+            ->name('maintenance.show');
+        Route::put('/maintenance/{maintenance}', [AdminMaintenanceController::class, 'update'])
+            ->middleware('permission:maintenance.update')
+            ->name('maintenance.update');
+        Route::post('/maintenance/{maintenance}/generate-invoice', [AdminMaintenanceController::class, 'generateInvoice'])
+            ->middleware('permission:invoices.create')
+            ->name('maintenance.generate-invoice');
+        Route::post('/maintenance/{maintenance}/send-renewal-notice', [AdminMaintenanceController::class, 'sendRenewalNotice'])
+            ->middleware('permission:maintenance.update')
+            ->name('maintenance.send-renewal-notice');
+
+        // Support Tickets
+        Route::get('/tickets', [AdminSupportTicketController::class, 'index'])
+            ->middleware('permission:tickets.view')
+            ->name('tickets.index');
+        Route::post('/tickets', [AdminSupportTicketController::class, 'store'])
+            ->middleware('permission:tickets.create')
+            ->name('tickets.store');
+        Route::get('/tickets/{ticket}', [AdminSupportTicketController::class, 'show'])
+            ->middleware('permission:tickets.view')
+            ->name('tickets.show');
+        Route::patch('/tickets/{ticket}', [AdminSupportTicketController::class, 'update'])
+            ->middleware('permission:tickets.update')
+            ->name('tickets.update');
+        Route::post('/tickets/{ticket}/activities', [AdminSupportTicketController::class, 'storeActivity'])
+            ->middleware('permission:tickets.update')
+            ->name('tickets.activities.store');
+
+        // Business Calendar
+        Route::get('/calendar', AdminCalendarController::class)
+            ->middleware('permission:dashboard.view')
+            ->name('calendar.index');
 
         // Service Catalog
         Route::get('/services', [AdminServiceController::class, 'index'])

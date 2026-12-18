@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Download } from '@lucide/vue';
-import { ref } from 'vue';
+import { BellRing, Download, Mail, MessageCircle } from '@lucide/vue';
+import { computed, ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -20,7 +20,7 @@ const props = defineProps<{
         amount_paid: string;
         outstanding_balance: string;
         status: string;
-        client: { id: number; client_code: string; name: string };
+        client: { id: number; client_code: string; name: string; email: string | null; whatsapp_number: string | null; phone: string | null };
         quotation?: { id: number; quotation_number: string } | null;
         items: Array<{ id: number; description: string; quantity: string; unit_price: string; line_total: string }>;
         payment_allocations: Array<{
@@ -44,6 +44,24 @@ const cancelForm = useForm({ reason: '', amount: '' });
 const issueInvoice = () => {
     router.post(`/admin/invoices/${props.invoice.id}/issue`);
 };
+
+const sendEmail = () => {
+    router.post(`/admin/invoices/${props.invoice.id}/send-email`);
+};
+
+const sendReminder = () => {
+    router.post(`/admin/invoices/${props.invoice.id}/send-reminder`);
+};
+
+const whatsappReminderUrl = computed(() => {
+    const raw = props.invoice.client.whatsapp_number || props.invoice.client.phone || '';
+    const digits = raw.replace(/\D+/g, '');
+    if (!digits) return null;
+    const text = encodeURIComponent(
+        `Hello ${props.invoice.client.name}, this is a reminder regarding Invoice ${props.invoice.invoice_number} with outstanding balance ${props.invoice.currency} ${Number(props.invoice.outstanding_balance).toLocaleString()}.`,
+    );
+    return `https://wa.me/${digits}?text=${text}`;
+});
 
 const submitCreditNote = () => {
     cancelForm.post(`/admin/invoices/${props.invoice.id}/cancel`, {
@@ -75,6 +93,34 @@ const submitCreditNote = () => {
                     >
                         <Download class="h-3.5 w-3.5" />
                         Download PDF
+                    </a>
+                    <button
+                        v-if="invoice.status !== 'cancelled'"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
+                        @click="sendEmail"
+                    >
+                        <Mail class="h-3.5 w-3.5" />
+                        Email Client
+                    </button>
+                    <button
+                        v-if="['issued', 'partially_paid', 'overdue'].includes(invoice.status) && Number(invoice.outstanding_balance) > 0"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-amber-500/50 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 hover:bg-amber-500/20"
+                        @click="sendReminder"
+                    >
+                        <BellRing class="h-3.5 w-3.5" />
+                        Send Payment Reminder
+                    </button>
+                    <a
+                        v-if="whatsappReminderUrl && Number(invoice.outstanding_balance) > 0"
+                        :href="whatsappReminderUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/40 px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                    >
+                        <MessageCircle class="h-3.5 w-3.5" />
+                        WhatsApp
                     </a>
                     <button
                         v-if="invoice.status === 'draft'"

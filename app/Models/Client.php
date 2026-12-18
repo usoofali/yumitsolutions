@@ -92,6 +92,22 @@ class Client extends Model
     }
 
     /**
+     * @return HasMany<MaintenanceContract, $this>
+     */
+    public function maintenanceContracts(): HasMany
+    {
+        return $this->hasMany(MaintenanceContract::class)->latest();
+    }
+
+    /**
+     * @return HasMany<SupportTicket, $this>
+     */
+    public function supportTickets(): HasMany
+    {
+        return $this->hasMany(SupportTicket::class)->latest();
+    }
+
+    /**
      * @return HasMany<Communication, $this>
      */
     public function communications(): HasMany

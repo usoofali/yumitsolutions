@@ -5,6 +5,7 @@ import {
     BarChart3,
     Briefcase,
     Building2,
+    CalendarDays,
     CreditCard,
     FileCheck,
     FileSpreadsheet,
@@ -14,8 +15,10 @@ import {
     Inbox,
     Layers,
     LayoutGrid,
+    LifeBuoy,
     Receipt,
     Settings,
+    ShieldCheck,
     Users,
 } from '@lucide/vue';
 import { computed } from 'vue';
@@ -66,6 +69,15 @@ const mainNavItems = computed<NavItem[]>(() => {
     }
     if (can('reports.view')) {
         items.push({ title: 'Financial Reports', href: '/admin/reports', icon: BarChart3 });
+    }
+    if (can('maintenance.view')) {
+        items.push({ title: 'Maintenance', href: '/admin/maintenance', icon: ShieldCheck });
+    }
+    if (can('tickets.view')) {
+        items.push({ title: 'Support Tickets', href: '/admin/tickets', icon: LifeBuoy });
+    }
+    if (can('dashboard.view')) {
+        items.push({ title: 'Calendar', href: '/admin/calendar', icon: CalendarDays });
     }
     if (can('services.view')) {
         items.push({ title: 'Service Catalog', href: '/admin/services', icon: Layers });

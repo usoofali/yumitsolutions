@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
             CompanySettingsSeeder::class,
             PublicContentSeeder::class,
             ExpenseCategorySeeder::class,
+            MaintenancePackageSeeder::class,
         ]);
     }
 }

@@ -57,6 +57,21 @@ const props = defineProps<{
             amount: string;
             payment_method: string;
         }>;
+        maintenance_contracts: Array<{
+            id: number;
+            contract_reference: string;
+            managed_application: string;
+            contract_type: string;
+            renewal_date: string;
+            status: string;
+        }>;
+        support_tickets: Array<{
+            id: number;
+            ticket_reference: string;
+            title: string;
+            priority: string;
+            status: string;
+        }>;
         communications: Array<{
             id: number;
             channel: string;
@@ -306,9 +321,28 @@ const uploadDocument = () => {
                 <div v-if="!client.payments.length" class="text-sm text-muted-foreground">No payments recorded yet.</div>
             </div>
 
-            <!-- Phase 4 Placeholder Tab -->
-            <div v-if="activeTab === 'services'" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
-                Maintenance contracts and active service subscriptions will appear here once Phase 4 is activated.
+            <!-- Maintenance & Support Tab -->
+            <div v-if="activeTab === 'services'" class="space-y-6">
+                <div class="rounded-xl border bg-card p-6 space-y-3">
+                    <h2 class="font-semibold">Maintenance Contracts</h2>
+                    <div v-for="m in client.maintenance_contracts" :key="m.id" class="flex items-center justify-between border-b py-2 text-sm">
+                        <Link :href="`/admin/maintenance/${m.id}`" class="font-medium hover:underline">
+                            {{ m.contract_reference }} — {{ m.managed_application }} ({{ m.contract_type }})
+                        </Link>
+                        <span class="capitalize text-xs">{{ m.status.replace('_', ' ') }}</span>
+                    </div>
+                    <div v-if="!client.maintenance_contracts.length" class="text-sm text-muted-foreground">No maintenance contracts yet.</div>
+                </div>
+                <div class="rounded-xl border bg-card p-6 space-y-3">
+                    <h2 class="font-semibold">Support Tickets</h2>
+                    <div v-for="t in client.support_tickets" :key="t.id" class="flex items-center justify-between border-b py-2 text-sm">
+                        <Link :href="`/admin/tickets/${t.id}`" class="font-medium hover:underline">
+                            {{ t.ticket_reference }} — {{ t.title }}
+                        </Link>
+                        <span class="capitalize text-xs">{{ t.status.replace('_', ' ') }}</span>
+                    </div>
+                    <div v-if="!client.support_tickets.length" class="text-sm text-muted-foreground">No support tickets logged yet.</div>
+                </div>
             </div>
 
             <!-- Communication Tab -->

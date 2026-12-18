@@ -83,6 +83,8 @@ class ClientController extends Controller
             'quotations',
             'invoices',
             'payments',
+            'maintenanceContracts',
+            'supportTickets',
             'communications.user:id,name',
             'communications.project:id,title',
             'documents.uploader:id,name',
