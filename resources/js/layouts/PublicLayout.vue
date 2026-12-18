@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, Link, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, usePage } from '@inertiajs/vue3';
 import {
     ArrowRight,
     Mail,
@@ -11,7 +11,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
-import type { CompanyProfile } from '@/types';
+import type { CompanyProfile, VisitorCurrency } from '@/types';
 
 const props = withDefaults(
     defineProps<{
@@ -46,6 +46,19 @@ const company = computed(
 const logoSrc = computed(() =>
     company.value.logo_path ? `/storage/${company.value.logo_path}` : '/images/yum-logo.png',
 );
+
+const visitorCurrency = computed(
+    () => (page.props.visitorCurrency as VisitorCurrency | undefined) ?? {
+        code: 'NGN',
+        symbol: '₦',
+        isNigeria: true,
+        country: 'NG',
+    },
+);
+
+const switchCurrency = (code: 'NGN' | 'USD') => {
+    router.post('/currency', { currency: code }, { preserveScroll: true });
+};
 
 const pageTitle = computed(() =>
     props.title
@@ -117,6 +130,24 @@ const isActive = (href: string) => {
                         <Phone class="h-3.5 w-3.5 text-orange-400" />
                         {{ company.phone }}
                     </a>
+                    <div class="inline-flex items-center rounded border border-slate-700 bg-slate-900 p-0.5 text-[11px]">
+                        <button
+                            type="button"
+                            class="rounded px-2 py-0.5 font-semibold transition-colors"
+                            :class="visitorCurrency.code === 'NGN' ? 'bg-orange-500 text-white' : 'text-slate-400 hover:text-white'"
+                            @click="switchCurrency('NGN')"
+                        >
+                            ₦ NGN
+                        </button>
+                        <button
+                            type="button"
+                            class="rounded px-2 py-0.5 font-semibold transition-colors"
+                            :class="visitorCurrency.code === 'USD' ? 'bg-orange-500 text-white' : 'text-slate-400 hover:text-white'"
+                            @click="switchCurrency('USD')"
+                        >
+                            $ USD
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

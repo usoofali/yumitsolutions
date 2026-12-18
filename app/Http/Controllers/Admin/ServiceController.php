@@ -86,6 +86,7 @@ class ServiceController extends Controller
             'scope.*' => ['string', 'max:300'],
             'pricing_method' => ['required', 'string', Rule::in(['fixed', 'hourly', 'daily', 'quotation', 'monthly', 'annual'])],
             'default_price' => ['nullable', 'numeric', 'min:0'],
+            'usd_price' => ['nullable', 'numeric', 'min:0'],
             'currency' => ['required', 'string', Rule::in(['NGN', 'USD'])],
             'estimated_duration' => ['nullable', 'string', 'max:100'],
             'is_featured' => ['boolean'],

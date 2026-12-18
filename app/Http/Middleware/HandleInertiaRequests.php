@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Domain\Settings\CompanySettingsService;
+use App\Domain\Settings\CurrencyContextService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -19,6 +20,7 @@ class HandleInertiaRequests extends Middleware
 
     public function __construct(
         private readonly CompanySettingsService $settingsService,
+        private readonly CurrencyContextService $currencyContext,
     ) {}
 
     /**
@@ -46,6 +48,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'name' => $this->settingsService->get('company_name', config('app.name')),
             'company' => fn (): array => $this->settingsService->publicProfile(),
+            'visitorCurrency' => fn (): array => $this->currencyContext->resolve($request),
             'auth' => [
                 'user' => $user,
                 'roles' => fn (): array => $user ? $user->roles()->pluck('slug')->all() : [],

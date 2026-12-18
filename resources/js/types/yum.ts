@@ -12,6 +12,13 @@ export interface CompanyProfile {
     meta_description: string;
 }
 
+export interface VisitorCurrency {
+    code: 'NGN' | 'USD';
+    symbol: '₦' | '$';
+    isNigeria: boolean;
+    country: string;
+}
+
 export interface ServiceItem {
     id: number;
     service_category_id: number;
@@ -24,6 +31,7 @@ export interface ServiceItem {
     scope: string[] | null;
     pricing_method: string;
     default_price: string | null;
+    usd_price: string | null;
     currency: string;
     estimated_duration: string | null;
     is_featured: boolean;

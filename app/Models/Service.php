@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
  * @property array<int, string>|null $scope
  * @property string $pricing_method
  * @property string|null $default_price
+ * @property string|null $usd_price
  * @property string $currency
  * @property string|null $estimated_duration
  * @property bool $is_featured
@@ -38,6 +39,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
     'scope',
     'pricing_method',
     'default_price',
+    'usd_price',
     'currency',
     'estimated_duration',
     'is_featured',
@@ -59,6 +61,7 @@ class Service extends Model
             'benefits' => 'array',
             'scope' => 'array',
             'default_price' => 'decimal:2',
+            'usd_price' => 'decimal:2',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
             'sort_order' => 'integer',

@@ -27,6 +27,7 @@ use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PortfolioController;
 use App\Http\Controllers\Public\ServiceController;
 use App\Http\Controllers\Public\SitemapController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public Corporate Website
@@ -47,6 +48,15 @@ Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 Route::post('/contact', [ContactController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('contact.store');
+
+Route::post('/currency', function (Request $request) {
+    $currency = strtoupper($request->string('currency')->toString());
+    if (in_array($currency, ['NGN', 'USD'], true)) {
+        $request->session()->put('yum_currency', $currency);
+    }
+
+    return back();
+})->name('currency.switch');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 

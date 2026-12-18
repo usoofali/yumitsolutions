@@ -1,13 +1,25 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Tag } from '@lucide/vue';
+import { computed } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import type { PortfolioItem, ServiceItem } from '@/types';
+import type { PortfolioItem, ServiceItem, VisitorCurrency } from '@/types';
 
-defineProps<{
+const props = defineProps<{
     service: ServiceItem;
     relatedPortfolio: PortfolioItem[];
 }>();
+
+const page = usePage();
+const visitorCurrency = computed(
+    () => (page.props.visitorCurrency as VisitorCurrency | undefined) ?? { code: 'NGN', symbol: '₦', isNigeria: true, country: 'NG' },
+);
+
+const localizedPrice = computed(() => {
+    const raw = visitorCurrency.value.code === 'USD' ? props.service.usd_price : props.service.default_price;
+    if (!raw) return null;
+    return `${visitorCurrency.value.symbol}${Number(raw).toLocaleString()}`;
+});
 </script>
 
 <template>
@@ -37,8 +49,8 @@ defineProps<{
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3.5 py-1.5 capitalize">
                         <Tag class="h-3.5 w-3.5 text-orange-400" />
                         Pricing: {{ service.pricing_method }}
-                        <template v-if="service.default_price">
-                            ({{ service.currency }} {{ Number(service.default_price).toLocaleString() }})
+                        <template v-if="localizedPrice">
+                            ({{ localizedPrice }})
                         </template>
                     </span>
                     <span

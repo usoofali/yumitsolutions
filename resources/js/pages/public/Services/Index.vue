@@ -1,12 +1,24 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { ArrowRight } from '@lucide/vue';
+import { computed } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
-import type { ServiceCategoryItem } from '@/types';
+import type { ServiceCategoryItem, ServiceItem, VisitorCurrency } from '@/types';
 
 defineProps<{
     categories: ServiceCategoryItem[];
 }>();
+
+const page = usePage();
+const visitorCurrency = computed(
+    () => (page.props.visitorCurrency as VisitorCurrency | undefined) ?? { code: 'NGN', symbol: '₦', isNigeria: true, country: 'NG' },
+);
+
+const formatServicePrice = (svc: ServiceItem) => {
+    const raw = visitorCurrency.value.code === 'USD' ? svc.usd_price : svc.default_price;
+    if (!raw) return null;
+    return `${visitorCurrency.value.symbol}${Number(raw).toLocaleString()}`;
+};
 </script>
 
 <template>
@@ -50,7 +62,7 @@ defineProps<{
                                 <div class="flex items-center justify-between gap-2">
                                     <h3 class="text-lg font-semibold text-slate-900">{{ service.name }}</h3>
                                     <span class="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800 capitalize">
-                                        {{ service.pricing_method }}
+                                        {{ formatServicePrice(service) ?? service.pricing_method }}
                                     </span>
                                 </div>
                                 <p class="mt-2 text-sm text-slate-600">

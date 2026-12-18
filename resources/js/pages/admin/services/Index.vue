@@ -25,6 +25,7 @@ const form = useForm({
     description: '',
     pricing_method: 'quotation',
     default_price: '',
+    usd_price: '',
     currency: 'NGN',
     estimated_duration: '',
     is_featured: false,
@@ -48,6 +49,7 @@ const openEdit = (svc: ServiceItem) => {
     form.description = svc.description ?? '';
     form.pricing_method = svc.pricing_method;
     form.default_price = svc.default_price ?? '';
+    form.usd_price = svc.usd_price ?? '';
     form.currency = svc.currency;
     form.estimated_duration = svc.estimated_duration ?? '';
     form.is_featured = svc.is_featured;
@@ -105,7 +107,7 @@ const deleteService = (id: number) => {
                             <th class="px-4 py-3">Service</th>
                             <th class="px-4 py-3">Category</th>
                             <th class="px-4 py-3">Pricing</th>
-                            <th class="px-4 py-3">Default Price</th>
+                            <th class="px-4 py-3">Nigeria (₦) / Intl ($)</th>
                             <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
@@ -115,8 +117,9 @@ const deleteService = (id: number) => {
                             <td class="px-4 py-3 font-medium">{{ svc.name }}</td>
                             <td class="px-4 py-3 text-xs text-muted-foreground">{{ svc.category?.name }}</td>
                             <td class="px-4 py-3 capitalize">{{ svc.pricing_method }}</td>
-                            <td class="px-4 py-3">
-                                {{ svc.default_price ? `${svc.currency} ${Number(svc.default_price).toLocaleString()}` : 'Custom' }}
+                            <td class="px-4 py-3 text-xs font-mono">
+                                <div>₦ {{ svc.default_price ? Number(svc.default_price).toLocaleString() : 'Custom' }}</div>
+                                <div class="text-muted-foreground">$ {{ svc.usd_price ? Number(svc.usd_price).toLocaleString() : 'Custom' }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 <span
@@ -171,15 +174,12 @@ const deleteService = (id: number) => {
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-medium mb-1">Currency</label>
-                                <select v-model="form.currency" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
-                                    <option value="NGN">NGN</option>
-                                    <option value="USD">USD</option>
-                                </select>
+                                <label class="block text-xs font-medium mb-1">Nigeria Price (₦ NGN)</label>
+                                <input v-model="form.default_price" type="number" step="0.01" placeholder="e.g. 150000" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                             </div>
                             <div>
-                                <label class="block text-xs font-medium mb-1">Default Price</label>
-                                <input v-model="form.default_price" type="number" step="0.01" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                                <label class="block text-xs font-medium mb-1">International ($ USD)</label>
+                                <input v-model="form.usd_price" type="number" step="0.01" placeholder="e.g. 250" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                             </div>
                         </div>
                         <div class="flex items-center gap-6 text-sm">
