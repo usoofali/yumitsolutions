@@ -79,29 +79,31 @@ const deleteExpense = (id: number) => {
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-3">Ref</th>
+                            <th class="px-4 py-3">Ref / Date</th>
                             <th class="px-4 py-3">Category</th>
-                            <th class="px-4 py-3">Description</th>
-                            <th class="px-4 py-3">Vendor</th>
-                            <th class="px-4 py-3">Date</th>
+                            <th class="px-4 py-3">Description / Vendor</th>
                             <th class="px-4 py-3">Amount</th>
                             <th class="px-4 py-3 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         <tr v-for="e in expenses.data" :key="e.id">
-                            <td class="px-4 py-3 font-mono text-xs font-semibold">{{ e.expense_reference }}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-mono text-xs font-semibold">{{ e.expense_reference }}</div>
+                                <div class="text-xs text-muted-foreground">{{ e.expense_date.slice(0, 10) }}</div>
+                            </td>
                             <td class="px-4 py-3 text-xs">{{ e.category?.name }}</td>
-                            <td class="px-4 py-3">{{ e.description }}</td>
-                            <td class="px-4 py-3 text-xs text-muted-foreground">{{ e.vendor || '—' }}</td>
-                            <td class="px-4 py-3 text-xs">{{ e.expense_date.slice(0, 10) }}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-medium">{{ e.description }}</div>
+                                <div v-if="e.vendor" class="text-xs text-muted-foreground">{{ e.vendor }}</div>
+                            </td>
                             <td class="px-4 py-3 font-mono text-xs">{{ e.currency }} {{ Number(e.amount).toLocaleString() }}</td>
                             <td class="px-4 py-3 text-right">
                                 <button type="button" class="text-xs text-rose-600 hover:underline" @click="deleteExpense(e.id)">Delete</button>
                             </td>
                         </tr>
                         <tr v-if="!expenses.data.length">
-                            <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">No expenses recorded yet.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No expenses recorded yet.</td>
                         </tr>
                     </tbody>
                 </table>

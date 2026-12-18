@@ -11,7 +11,6 @@ import {
     FileSpreadsheet,
     FileText,
     FolderKanban,
-    Globe,
     Inbox,
     Layers,
     LayoutGrid,
@@ -23,7 +22,6 @@ import {
 } from '@lucide/vue';
 import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
-import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import {
@@ -98,15 +96,6 @@ const mainNavItems = computed<NavItem[]>(() => {
 
     return items;
 });
-
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Public Website',
-        href: '/',
-        icon: Globe,
-        iconClass: 'text-orange-400',
-    },
-];
 </script>
 
 <template>
@@ -128,7 +117,6 @@ const footerNavItems: NavItem[] = [
         </SidebarContent>
 
         <SidebarFooter>
-            <NavFooter :items="footerNavItems" />
             <NavUser />
         </SidebarFooter>
     </Sidebar>

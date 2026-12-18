@@ -78,27 +78,27 @@ const submit = () => {
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-3">Ref</th>
+                            <th class="px-4 py-3">Ref / Channel</th>
                             <th class="px-4 py-3">Issue &amp; Client</th>
-                            <th class="px-4 py-3">Channel</th>
-                            <th class="px-4 py-3">Priority</th>
-                            <th class="px-4 py-3">Status</th>
+                            <th class="px-4 py-3">Priority / Status</th>
                             <th class="px-4 py-3">Assigned</th>
                             <th class="px-4 py-3 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         <tr v-for="t in tickets.data" :key="t.id">
-                            <td class="px-4 py-3 font-mono text-xs font-semibold">
-                                <Link :href="`/admin/tickets/${t.id}`" class="hover:underline">{{ t.ticket_reference }}</Link>
+                            <td class="px-4 py-3">
+                                <Link :href="`/admin/tickets/${t.id}`" class="font-mono text-xs font-semibold hover:underline">{{ t.ticket_reference }}</Link>
+                                <div class="text-xs text-muted-foreground capitalize">{{ t.channel }}</div>
                             </td>
                             <td class="px-4 py-3">
                                 <div class="font-medium">{{ t.title }}</div>
                                 <div class="text-xs text-muted-foreground">{{ t.client?.name }}</div>
                             </td>
-                            <td class="px-4 py-3 capitalize">{{ t.channel }}</td>
-                            <td class="px-4 py-3 capitalize">{{ t.priority }}</td>
-                            <td class="px-4 py-3 capitalize">{{ t.status.replace('_', ' ') }}</td>
+                            <td class="px-4 py-3 capitalize">
+                                <div class="text-xs font-medium">{{ t.priority }}</div>
+                                <div class="text-xs text-muted-foreground">{{ t.status.replace('_', ' ') }}</div>
+                            </td>
                             <td class="px-4 py-3 text-xs">{{ t.assignee?.name ?? 'Unassigned' }}</td>
                             <td class="px-4 py-3 text-right">
                                 <Link :href="`/admin/tickets/${t.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
@@ -107,7 +107,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="!tickets.data.length">
-                            <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">No support tickets logged yet.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No support tickets logged yet.</td>
                         </tr>
                     </tbody>
                 </table>

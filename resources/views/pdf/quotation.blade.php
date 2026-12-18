@@ -14,7 +14,6 @@
                 <div class="info-label">Prepared For</div>
                 <div class="info-title">{{ $quotation->client->name }}</div>
                 <div style="font-size: 9.5px; color: #475569;">
-                    Client ID: {{ $quotation->client->client_code }}<br>
                     @if($quotation->client->email) Email: {{ $quotation->client->email }}<br> @endif
                     @if($quotation->client->phone) Tel: {{ $quotation->client->phone }} @endif
                 </div>

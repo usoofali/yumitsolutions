@@ -101,24 +101,24 @@ const submit = () => {
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-3">Invoice #</th>
+                            <th class="px-4 py-3">Invoice # / Date</th>
                             <th class="px-4 py-3">Client</th>
-                            <th class="px-4 py-3">Date</th>
-                            <th class="px-4 py-3">Total</th>
-                            <th class="px-4 py-3">Balance</th>
+                            <th class="px-4 py-3">Total / Balance</th>
                             <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 text-right">Action</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         <tr v-for="inv in invoices.data" :key="inv.id">
-                            <td class="px-4 py-3 font-mono text-xs font-semibold">
-                                <Link :href="`/admin/invoices/${inv.id}`" class="hover:underline">{{ inv.invoice_number }}</Link>
+                            <td class="px-4 py-3">
+                                <Link :href="`/admin/invoices/${inv.id}`" class="font-mono text-xs font-semibold hover:underline">{{ inv.invoice_number }}</Link>
+                                <div class="text-xs text-muted-foreground">{{ inv.invoice_date.slice(0, 10) }}</div>
                             </td>
                             <td class="px-4 py-3">{{ inv.client?.name }}</td>
-                            <td class="px-4 py-3 text-xs">{{ inv.invoice_date.slice(0, 10) }}</td>
-                            <td class="px-4 py-3 font-mono text-xs">{{ inv.currency }} {{ Number(inv.total_payable).toLocaleString() }}</td>
-                            <td class="px-4 py-3 font-mono text-xs">{{ inv.currency }} {{ Number(inv.outstanding_balance).toLocaleString() }}</td>
+                            <td class="px-4 py-3 font-mono text-xs">
+                                <div class="font-semibold">{{ inv.currency }} {{ Number(inv.total_payable).toLocaleString() }}</div>
+                                <div class="text-muted-foreground">Bal: {{ inv.currency }} {{ Number(inv.outstanding_balance).toLocaleString() }}</div>
+                            </td>
                             <td class="px-4 py-3 capitalize">{{ inv.status.replace('_', ' ') }}</td>
                             <td class="px-4 py-3 text-right">
                                 <Link :href="`/admin/invoices/${inv.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
@@ -127,7 +127,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="!invoices.data.length">
-                            <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">No invoices created yet.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No invoices created yet.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -142,7 +142,7 @@ const submit = () => {
                                 <label class="block text-xs font-medium mb-1">Client *</label>
                                 <select v-model="form.client_id" required class="w-full rounded-md border bg-background px-3 py-2 text-sm">
                                     <option value="">Select client...</option>
-                                    <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.client_code }} — {{ c.name }}</option>
+                                    <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
                                 </select>
                             </div>
                             <div>

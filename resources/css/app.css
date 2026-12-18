@@ -169,3 +169,8 @@
         radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 100% 100%, 100% 100%, 22px 22px;
 }
+
+.yum-admin-surface table th,
+.yum-admin-surface table td {
+    white-space: nowrap;
+}

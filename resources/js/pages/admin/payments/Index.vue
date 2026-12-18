@@ -96,22 +96,24 @@ const submit = () => {
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-3">Reference</th>
+                            <th class="px-4 py-3">Ref / Date</th>
                             <th class="px-4 py-3">Client</th>
-                            <th class="px-4 py-3">Date</th>
-                            <th class="px-4 py-3">Method</th>
-                            <th class="px-4 py-3">Amount</th>
+                            <th class="px-4 py-3">Amount / Method</th>
                             <th class="px-4 py-3">Allocated To</th>
                             <th class="px-4 py-3 text-right">Receipt</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
                         <tr v-for="p in payments.data" :key="p.id">
-                            <td class="px-4 py-3 font-mono text-xs font-semibold">{{ p.payment_reference }}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-mono text-xs font-semibold">{{ p.payment_reference }}</div>
+                                <div class="text-xs text-muted-foreground">{{ p.payment_date.slice(0, 10) }}</div>
+                            </td>
                             <td class="px-4 py-3">{{ p.client?.name }}</td>
-                            <td class="px-4 py-3 text-xs">{{ p.payment_date.slice(0, 10) }}</td>
-                            <td class="px-4 py-3 capitalize">{{ p.payment_method.replace('_', ' ') }}</td>
-                            <td class="px-4 py-3 font-mono text-xs">{{ p.currency }} {{ Number(p.amount).toLocaleString() }}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-mono text-xs font-semibold">{{ p.currency }} {{ Number(p.amount).toLocaleString() }}</div>
+                                <div class="text-xs text-muted-foreground capitalize">{{ p.payment_method.replace('_', ' ') }}</div>
+                            </td>
                             <td class="px-4 py-3 text-xs">
                                 <span v-if="p.allocations?.length">
                                     {{ p.allocations.map((a) => a.invoice?.invoice_number).join(', ') }}
@@ -129,7 +131,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="!payments.data.length">
-                            <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">No payments recorded yet.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No payments recorded yet.</td>
                         </tr>
                     </tbody>
                 </table>

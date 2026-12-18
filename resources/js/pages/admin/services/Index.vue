@@ -104,8 +104,7 @@ const deleteService = (id: number) => {
                 <table class="w-full text-sm">
                     <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
                         <tr>
-                            <th class="px-4 py-3">Service</th>
-                            <th class="px-4 py-3">Category</th>
+                            <th class="px-4 py-3">Service / Category</th>
                             <th class="px-4 py-3">Pricing</th>
                             <th class="px-4 py-3">Nigeria (₦) / Intl ($)</th>
                             <th class="px-4 py-3">Status</th>
@@ -114,8 +113,10 @@ const deleteService = (id: number) => {
                     </thead>
                     <tbody class="divide-y">
                         <tr v-for="svc in services.data" :key="svc.id">
-                            <td class="px-4 py-3 font-medium">{{ svc.name }}</td>
-                            <td class="px-4 py-3 text-xs text-muted-foreground">{{ svc.category?.name }}</td>
+                            <td class="px-4 py-3">
+                                <div class="font-medium">{{ svc.name }}</div>
+                                <div class="text-xs text-muted-foreground">{{ svc.category?.name }}</div>
+                            </td>
                             <td class="px-4 py-3 capitalize">{{ svc.pricing_method }}</td>
                             <td class="px-4 py-3 text-xs font-mono">
                                 <div>₦ {{ svc.default_price ? Number(svc.default_price).toLocaleString() : 'Custom' }}</div>

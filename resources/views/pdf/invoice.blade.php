@@ -14,7 +14,6 @@
                 <div class="info-label">Billed To</div>
                 <div class="info-title">{{ $invoice->client->name }}</div>
                 <div style="font-size: 9.5px; color: #475569;">
-                    Client ID: {{ $invoice->client->client_code }}<br>
                     @if($invoice->client->email) Email: {{ $invoice->client->email }}<br> @endif
                     @if($invoice->client->phone) Tel: {{ $invoice->client->phone }} @endif
                 </div>
