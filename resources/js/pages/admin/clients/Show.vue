@@ -32,6 +32,31 @@ const props = defineProps<{
             contract_amount: string | null;
             currency: string;
         }>;
+        quotations: Array<{
+            id: number;
+            quotation_number: string;
+            quotation_date: string;
+            currency: string;
+            grand_total: string;
+            status: string;
+        }>;
+        invoices: Array<{
+            id: number;
+            invoice_number: string;
+            invoice_date: string;
+            currency: string;
+            total_payable: string;
+            outstanding_balance: string;
+            status: string;
+        }>;
+        payments: Array<{
+            id: number;
+            payment_reference: string;
+            payment_date: string;
+            currency: string;
+            amount: string;
+            payment_method: string;
+        }>;
         communications: Array<{
             id: number;
             channel: string;
@@ -248,9 +273,42 @@ const uploadDocument = () => {
                 </div>
             </div>
 
-            <!-- Phase 3 & 4 Placeholder Tabs -->
-            <div v-if="['quotations', 'invoices', 'payments', 'services'].includes(activeTab)" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
-                <span class="capitalize font-semibold text-foreground">{{ activeTab }}</span> records for this client will appear here once Phase 3 (Financial Management) and Phase 4 (Maintenance Contracts) are activated.
+            <!-- Quotations Tab -->
+            <div v-if="activeTab === 'quotations'" class="rounded-xl border bg-card p-6 space-y-3">
+                <h2 class="font-semibold">Client Quotations</h2>
+                <div v-for="q in client.quotations" :key="q.id" class="flex items-center justify-between border-b py-2 text-sm">
+                    <Link :href="`/admin/quotations/${q.id}`" class="font-mono text-xs font-semibold hover:underline">{{ q.quotation_number }}</Link>
+                    <span class="capitalize text-xs">{{ q.status }}</span>
+                    <span class="font-mono text-xs">{{ q.currency }} {{ Number(q.grand_total).toLocaleString() }}</span>
+                </div>
+                <div v-if="!client.quotations.length" class="text-sm text-muted-foreground">No quotations issued yet.</div>
+            </div>
+
+            <!-- Invoices Tab -->
+            <div v-if="activeTab === 'invoices'" class="rounded-xl border bg-card p-6 space-y-3">
+                <h2 class="font-semibold">Client Invoices</h2>
+                <div v-for="inv in client.invoices" :key="inv.id" class="flex items-center justify-between border-b py-2 text-sm">
+                    <Link :href="`/admin/invoices/${inv.id}`" class="font-mono text-xs font-semibold hover:underline">{{ inv.invoice_number }}</Link>
+                    <span class="capitalize text-xs">{{ inv.status.replace('_', ' ') }}</span>
+                    <span class="font-mono text-xs">Bal: {{ inv.currency }} {{ Number(inv.outstanding_balance).toLocaleString() }}</span>
+                </div>
+                <div v-if="!client.invoices.length" class="text-sm text-muted-foreground">No invoices generated yet.</div>
+            </div>
+
+            <!-- Payments Tab -->
+            <div v-if="activeTab === 'payments'" class="rounded-xl border bg-card p-6 space-y-3">
+                <h2 class="font-semibold">Payment History</h2>
+                <div v-for="pay in client.payments" :key="pay.id" class="flex items-center justify-between border-b py-2 text-sm">
+                    <span class="font-mono text-xs font-semibold">{{ pay.payment_reference }}</span>
+                    <span class="capitalize text-xs">{{ pay.payment_method.replace('_', ' ') }}</span>
+                    <span class="font-mono text-xs">{{ pay.currency }} {{ Number(pay.amount).toLocaleString() }}</span>
+                </div>
+                <div v-if="!client.payments.length" class="text-sm text-muted-foreground">No payments recorded yet.</div>
+            </div>
+
+            <!-- Phase 4 Placeholder Tab -->
+            <div v-if="activeTab === 'services'" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
+                Maintenance contracts and active service subscriptions will appear here once Phase 4 is activated.
             </div>
 
             <!-- Communication Tab -->

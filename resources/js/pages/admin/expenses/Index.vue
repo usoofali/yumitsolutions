@@ -1,0 +1,168 @@
+<script setup lang="ts">
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Plus } from '@lucide/vue';
+import { ref } from 'vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import type { BreadcrumbItem } from '@/types';
+
+defineProps<{
+    expenses: {
+        data: Array<{
+            id: number;
+            expense_reference: string;
+            description: string;
+            amount: string;
+            currency: string;
+            expense_date: string;
+            vendor: string | null;
+            category?: { id: number; name: string } | null;
+        }>;
+    };
+    categories: Array<{ id: number; name: string }>;
+}>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/admin' },
+    { title: 'Expenses', href: '/admin/expenses' },
+];
+
+const showModal = ref(false);
+
+const form = useForm({
+    expense_category_id: '' as number | string,
+    description: '',
+    amount: '',
+    currency: 'NGN',
+    expense_date: new Date().toISOString().slice(0, 10),
+    payment_method: 'bank_transfer',
+    vendor: '',
+    notes: '',
+});
+
+const submit = () => {
+    form.post('/admin/expenses', {
+        onSuccess: () => {
+            showModal.value = false;
+            form.reset('description', 'amount', 'vendor', 'notes');
+        },
+    });
+};
+
+const deleteExpense = (id: number) => {
+    if (confirm('Delete this expense record?')) {
+        router.delete(`/admin/expenses/${id}`);
+    }
+};
+</script>
+
+<template>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <Head title="Expenses" />
+
+        <div class="p-6 space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Operational Expenses</h1>
+                    <p class="text-sm text-muted-foreground">Track hosting, software subscriptions, equipment, and operational costs.</p>
+                </div>
+                <button
+                    type="button"
+                    class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
+                    @click="showModal = true"
+                >
+                    <Plus class="h-4 w-4" />
+                    Record Expense
+                </button>
+            </div>
+
+            <div class="rounded-xl border bg-card overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
+                        <tr>
+                            <th class="px-4 py-3">Ref</th>
+                            <th class="px-4 py-3">Category</th>
+                            <th class="px-4 py-3">Description</th>
+                            <th class="px-4 py-3">Vendor</th>
+                            <th class="px-4 py-3">Date</th>
+                            <th class="px-4 py-3">Amount</th>
+                            <th class="px-4 py-3 text-right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y">
+                        <tr v-for="e in expenses.data" :key="e.id">
+                            <td class="px-4 py-3 font-mono text-xs font-semibold">{{ e.expense_reference }}</td>
+                            <td class="px-4 py-3 text-xs">{{ e.category?.name }}</td>
+                            <td class="px-4 py-3">{{ e.description }}</td>
+                            <td class="px-4 py-3 text-xs text-muted-foreground">{{ e.vendor || '—' }}</td>
+                            <td class="px-4 py-3 text-xs">{{ e.expense_date.slice(0, 10) }}</td>
+                            <td class="px-4 py-3 font-mono text-xs">{{ e.currency }} {{ Number(e.amount).toLocaleString() }}</td>
+                            <td class="px-4 py-3 text-right">
+                                <button type="button" class="text-xs text-rose-600 hover:underline" @click="deleteExpense(e.id)">Delete</button>
+                            </td>
+                        </tr>
+                        <tr v-if="!expenses.data.length">
+                            <td colspan="7" class="px-4 py-8 text-center text-muted-foreground">No expenses recorded yet.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div v-if="showModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
+                <div class="w-full max-w-lg rounded-xl border bg-background p-6 space-y-4 shadow-xl">
+                    <h2 class="text-lg font-bold">Record Expense</h2>
+                    <form class="space-y-4" @submit.prevent="submit">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Category *</label>
+                            <select v-model="form.expense_category_id" required class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="">Select category...</option>
+                                <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Description *</label>
+                            <input v-model="form.description" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Currency</label>
+                                <select v-model="form.currency" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                    <option value="NGN">NGN</option>
+                                    <option value="USD">USD</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Amount *</label>
+                                <input v-model="form.amount" type="number" step="0.01" min="0.01" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Date *</label>
+                                <input v-model="form.expense_date" type="date" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Vendor / Recipient</label>
+                                <input v-model="form.vendor" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Method</label>
+                                <select v-model="form.payment_method" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                    <option value="bank_transfer">Bank Transfer</option>
+                                    <option value="cash">Cash</option>
+                                    <option value="card">Card</option>
+                                    <option value="other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="flex justify-end gap-2 pt-2">
+                            <button type="button" class="rounded-md border px-4 py-2 text-sm" @click="showModal = false">Cancel</button>
+                            <button type="submit" :disabled="form.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                                Save Expense
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </AppLayout>
+</template>

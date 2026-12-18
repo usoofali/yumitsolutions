@@ -2,14 +2,19 @@
 import { Link, usePage } from '@inertiajs/vue3';
 import {
     Activity,
+    BarChart3,
     Briefcase,
     Building2,
+    CreditCard,
+    FileCheck,
+    FileSpreadsheet,
     FileText,
     FolderKanban,
     Globe,
     Inbox,
     Layers,
     LayoutGrid,
+    Receipt,
     Settings,
     Users,
 } from '@lucide/vue';
@@ -46,6 +51,21 @@ const mainNavItems = computed<NavItem[]>(() => {
     }
     if (can('projects.view')) {
         items.push({ title: 'Projects', href: '/admin/projects', icon: FolderKanban });
+    }
+    if (can('quotations.view')) {
+        items.push({ title: 'Quotations', href: '/admin/quotations', icon: FileCheck });
+    }
+    if (can('invoices.view')) {
+        items.push({ title: 'Invoices', href: '/admin/invoices', icon: FileSpreadsheet });
+    }
+    if (can('payments.view')) {
+        items.push({ title: 'Payments', href: '/admin/payments', icon: CreditCard });
+    }
+    if (can('expenses.view')) {
+        items.push({ title: 'Expenses', href: '/admin/expenses', icon: Receipt });
+    }
+    if (can('reports.view')) {
+        items.push({ title: 'Financial Reports', href: '/admin/reports', icon: BarChart3 });
     }
     if (can('services.view')) {
         items.push({ title: 'Service Catalog', href: '/admin/services', icon: Layers });

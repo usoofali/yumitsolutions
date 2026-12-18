@@ -5,10 +5,15 @@ use App\Http\Controllers\Admin\ClientController as AdminClientController;
 use App\Http\Controllers\Admin\CommunicationController as AdminCommunicationController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DocumentController as AdminDocumentController;
+use App\Http\Controllers\Admin\ExpenseController as AdminExpenseController;
 use App\Http\Controllers\Admin\InsightController as AdminInsightController;
+use App\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Http\Controllers\Admin\LeadController as AdminLeadController;
+use App\Http\Controllers\Admin\PaymentController as AdminPaymentController;
 use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
+use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
+use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\UserController as AdminUserController;
@@ -134,6 +139,79 @@ Route::prefix('admin')
         Route::delete('/documents/{document}', [AdminDocumentController::class, 'destroy'])
             ->middleware('permission:clients.update')
             ->name('documents.destroy');
+
+        // Quotations
+        Route::get('/quotations', [AdminQuotationController::class, 'index'])
+            ->middleware('permission:quotations.view')
+            ->name('quotations.index');
+        Route::post('/quotations', [AdminQuotationController::class, 'store'])
+            ->middleware('permission:quotations.create')
+            ->name('quotations.store');
+        Route::get('/quotations/{quotation}', [AdminQuotationController::class, 'show'])
+            ->middleware('permission:quotations.view')
+            ->name('quotations.show');
+        Route::patch('/quotations/{quotation}/status', [AdminQuotationController::class, 'updateStatus'])
+            ->middleware('permission:quotations.update')
+            ->name('quotations.status');
+        Route::post('/quotations/{quotation}/convert', [AdminQuotationController::class, 'convertToInvoice'])
+            ->middleware('permission:invoices.create')
+            ->name('quotations.convert');
+        Route::get('/quotations/{quotation}/pdf', [AdminQuotationController::class, 'pdf'])
+            ->middleware('permission:quotations.view')
+            ->name('quotations.pdf');
+
+        // Invoices
+        Route::get('/invoices', [AdminInvoiceController::class, 'index'])
+            ->middleware('permission:invoices.view')
+            ->name('invoices.index');
+        Route::post('/invoices', [AdminInvoiceController::class, 'store'])
+            ->middleware('permission:invoices.create')
+            ->name('invoices.store');
+        Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])
+            ->middleware('permission:invoices.view')
+            ->name('invoices.show');
+        Route::post('/invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])
+            ->middleware('permission:invoices.update')
+            ->name('invoices.issue');
+        Route::post('/invoices/{invoice}/cancel', [AdminInvoiceController::class, 'cancel'])
+            ->middleware('permission:invoices.cancel')
+            ->name('invoices.cancel');
+        Route::get('/invoices/{invoice}/pdf', [AdminInvoiceController::class, 'pdf'])
+            ->middleware('permission:invoices.view')
+            ->name('invoices.pdf');
+
+        // Payments
+        Route::get('/payments', [AdminPaymentController::class, 'index'])
+            ->middleware('permission:payments.view')
+            ->name('payments.index');
+        Route::post('/payments', [AdminPaymentController::class, 'store'])
+            ->middleware('permission:payments.create')
+            ->name('payments.store');
+        Route::get('/payments/{payment}/receipt', [AdminPaymentController::class, 'receipt'])
+            ->middleware('permission:payments.view')
+            ->name('payments.receipt');
+
+        // Expenses
+        Route::get('/expenses', [AdminExpenseController::class, 'index'])
+            ->middleware('permission:expenses.view')
+            ->name('expenses.index');
+        Route::post('/expenses', [AdminExpenseController::class, 'store'])
+            ->middleware('permission:expenses.create')
+            ->name('expenses.store');
+        Route::delete('/expenses/{expense}', [AdminExpenseController::class, 'destroy'])
+            ->middleware('permission:expenses.delete')
+            ->name('expenses.destroy');
+
+        // Financial Reports
+        Route::get('/reports', [AdminReportController::class, 'index'])
+            ->middleware('permission:reports.view')
+            ->name('reports.index');
+        Route::get('/reports/pdf', [AdminReportController::class, 'exportPdf'])
+            ->middleware('permission:reports.export')
+            ->name('reports.pdf');
+        Route::get('/reports/csv', [AdminReportController::class, 'exportCsv'])
+            ->middleware('permission:reports.export')
+            ->name('reports.csv');
 
         // Service Catalog
         Route::get('/services', [AdminServiceController::class, 'index'])

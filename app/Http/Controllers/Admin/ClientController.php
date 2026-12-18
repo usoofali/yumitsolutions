@@ -80,6 +80,9 @@ class ClientController extends Controller
     {
         $client->load([
             'projects.assignee:id,name',
+            'quotations',
+            'invoices',
+            'payments',
             'communications.user:id,name',
             'communications.project:id,title',
             'documents.uploader:id,name',
@@ -89,8 +92,8 @@ class ClientController extends Controller
             'client' => $client,
             'summary' => [
                 'total_projects' => $client->projects->count(),
-                'total_business_value' => (string) $client->projects->sum('contract_amount'),
-                'outstanding_balance' => '0.00',
+                'total_business_value' => (string) $client->invoices->whereNotIn('status', ['draft', 'cancelled'])->sum('total_payable'),
+                'outstanding_balance' => (string) $client->invoices->whereNotIn('status', ['draft', 'cancelled'])->sum('outstanding_balance'),
             ],
         ]);
     }
