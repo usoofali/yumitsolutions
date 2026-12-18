@@ -3,28 +3,41 @@
 <head>
     <meta charset="UTF-8">
     <title>Financial Summary ({{ $summary['currency'] }})</title>
-    <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1E293B; }
-        table.items { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        table.items th, table.items td { border: 1px solid #CBD5E1; padding: 8px; text-align: left; }
-        table.items th { background: #0F172A; color: #FFFFFF; font-size: 10px; text-transform: uppercase; }
-        .right { text-align: right; }
-    </style>
+    @include('pdf._pdf-styles')
 </head>
 <body>
     @include('pdf._letterhead', ['company' => $company, 'documentType' => "Financial Summary ({$summary['currency']})"])
 
     @if($from || $to)
-        <p><strong>Period:</strong> {{ $from ?: 'Start' }} to {{ $to ?: 'Present' }}</p>
+        <div class="callout" style="margin-top: 0; margin-bottom: 14px;">
+            <strong>Reporting Period</strong>
+            {{ $from ?: 'Start' }} to {{ $to ?: 'Present' }}
+        </div>
     @endif
 
     <table class="items">
-        <tr><th>Metric</th><th class="right">Amount ({{ $summary['currency'] }})</th></tr>
-        <tr><td>Total Invoiced Value</td><td class="right">{{ number_format((float)$summary['total_invoiced'], 2) }}</td></tr>
-        <tr><td>Cash Received</td><td class="right">{{ number_format((float)$summary['cash_received'], 2) }}</td></tr>
-        <tr><td>Outstanding Receivables</td><td class="right">{{ number_format((float)$summary['outstanding_receivables'], 2) }}</td></tr>
-        <tr><td>Recorded Operational Expenses</td><td class="right">{{ number_format((float)$summary['total_expenses'], 2) }}</td></tr>
-        <tr><th>Net Cash Flow (Cash Received - Expenses)</th><th class="right">{{ number_format((float)$summary['net_cash_flow'], 2) }}</th></tr>
+        <thead>
+            <tr>
+                <th>Financial Metric</th>
+                <th class="right">Amount ({{ $summary['currency'] }})</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>Total Invoiced Value</td><td class="right">{{ number_format((float)$summary['total_invoiced'], 2) }}</td></tr>
+            <tr><td>Cash Received</td><td class="right">{{ number_format((float)$summary['cash_received'], 2) }}</td></tr>
+            <tr><td>Outstanding Receivables</td><td class="right">{{ number_format((float)$summary['outstanding_receivables'], 2) }}</td></tr>
+            <tr><td>Recorded Operational Expenses</td><td class="right">{{ number_format((float)$summary['total_expenses'], 2) }}</td></tr>
+            <tr style="background: #fff7ed; font-weight: bold;">
+                <td style="color: #0f172a;">Net Cash Flow (Cash Received - Expenses)</td>
+                <td class="right" style="color: #c2410c;">{{ number_format((float)$summary['net_cash_flow'], 2) }}</td>
+            </tr>
+        </tbody>
     </table>
+
+    <div class="pdf-footer">
+        <strong style="color: #0f172a;">{{ strtoupper($company['company_name'] ?? 'YUM IT SOLUTIONS LIMITED') }}</strong>
+        @if(!empty($company['rc_number'])) &nbsp;|&nbsp; RC: {{ $company['rc_number'] }} @endif
+        &nbsp;|&nbsp; {{ $company['address'] }}
+    </div>
 </body>
 </html>

@@ -3,30 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <title>{{ $payment->payment_reference }} Receipt</title>
-    <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1E293B; }
-        table.items { width: 100%; border-collapse: collapse; margin-top: 14px; }
-        table.items th, table.items td { border: 1px solid #CBD5E1; padding: 8px; text-align: left; }
-        table.items th { background: #0F172A; color: #FFFFFF; font-size: 10px; text-transform: uppercase; }
-        .right { text-align: right; }
-    </style>
+    @include('pdf._pdf-styles')
 </head>
 <body>
     @include('pdf._letterhead', ['company' => $company, 'documentType' => 'Payment Receipt'])
 
-    <p style="line-height: 1.6;">
-        <strong>Receipt Reference:</strong> {{ $payment->payment_reference }}<br>
-        <strong>Payment Date:</strong> {{ $payment->payment_date->format('d M Y') }}<br>
-        <strong>Received From:</strong> {{ $payment->client->name }} ({{ $payment->client->client_code }})<br>
-        <strong>Method:</strong> {{ ucwords(str_replace('_', ' ', $payment->payment_method)) }}<br>
-        <strong>Amount Received:</strong> {{ $payment->currency }} {{ number_format((float)$payment->amount, 2) }}<br>
-        @if($payment->transaction_reference)
-            <strong>Transaction Ref:</strong> {{ $payment->transaction_reference }}
-        @endif
-    </p>
+    <table class="info-grid">
+        <tr>
+            <td class="info-box">
+                <div class="info-label">Received From</div>
+                <div class="info-title">{{ $payment->client->name }}</div>
+                <div style="font-size: 9.5px; color: #475569;">
+                    Client ID: {{ $payment->client->client_code }}<br>
+                    @if($payment->client->email) Email: {{ $payment->client->email }} @endif
+                </div>
+            </td>
+            <td class="info-spacer"></td>
+            <td class="info-box">
+                <div class="info-label">Receipt Details</div>
+                <table class="meta-table">
+                    <tr><td class="label">Receipt #</td><td class="val">{{ $payment->payment_reference }}</td></tr>
+                    <tr><td class="label">Payment Date</td><td class="val">{{ $payment->payment_date->format('d M Y') }}</td></tr>
+                    <tr><td class="label">Method</td><td class="val">{{ ucwords(str_replace('_', ' ', $payment->payment_method)) }}</td></tr>
+                    <tr><td class="label">Amount Paid</td><td class="val" style="color: #ea580c;">{{ $payment->currency }} {{ number_format((float)$payment->amount, 2) }}</td></tr>
+                </table>
+            </td>
+        </tr>
+    </table>
 
     @if($payment->allocations->isNotEmpty())
-        <h3>Invoice Allocations</h3>
         <table class="items">
             <thead>
                 <tr>
@@ -38,11 +43,17 @@
                 @foreach($payment->allocations as $alloc)
                     <tr>
                         <td>{{ $alloc->invoice->invoice_number }}</td>
-                        <td class="right">{{ number_format((float)$alloc->allocated_amount, 2) }}</td>
+                        <td class="right"><strong>{{ number_format((float)$alloc->allocated_amount, 2) }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
     @endif
+
+    <div class="pdf-footer">
+        <strong style="color: #0f172a;">{{ strtoupper($company['company_name'] ?? 'YUM IT SOLUTIONS LIMITED') }}</strong>
+        @if(!empty($company['rc_number'])) &nbsp;|&nbsp; RC: {{ $company['rc_number'] }} @endif
+        &nbsp;|&nbsp; {{ $company['address'] }}
+    </div>
 </body>
 </html>
