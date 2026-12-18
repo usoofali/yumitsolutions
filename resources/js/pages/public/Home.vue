@@ -82,40 +82,40 @@ const approachSteps = [
         <!-- 1. Hero Section -->
         <section class="relative overflow-hidden bg-slate-950 text-white">
             <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.22),transparent_55%)]" />
-            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-12 gap-12 items-center">
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-24 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div class="lg:col-span-8">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-3.5 py-1 text-xs font-semibold text-orange-300 mb-6">
-                        <Cpu class="h-3.5 w-3.5" />
-                        Smart Solutions, Bold Innovations &bull; RC: 8042677
+                    <div class="inline-flex flex-wrap items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-3.5 py-1 text-[11px] sm:text-xs font-semibold text-orange-300 mb-5 sm:mb-6">
+                        <Cpu class="h-3.5 w-3.5 shrink-0" />
+                        <span>Smart Solutions, Bold Innovations &bull; RC: 8042677</span>
                     </div>
-                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-white">
+                    <h1 class="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.12] text-white">
                         Technology That Works for Your Business. Today and Tomorrow.
                     </h1>
-                    <p class="mt-6 text-lg sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
+                    <p class="mt-4 sm:mt-6 text-base sm:text-xl text-slate-300 leading-relaxed max-w-2xl">
                         We design, engineer and support technology solutions that help businesses streamline operations, protect their digital assets and grow with confidence.
                     </p>
-                    <div class="mt-10 flex flex-wrap items-center gap-4">
+                    <div class="mt-8 sm:mt-10 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
                         <Link
                             href="/contact?type=consultation"
-                            class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 transition-colors"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 transition-colors"
                         >
                             Request a Consultation
                             <ArrowRight class="h-4 w-4" />
                         </Link>
                         <Link
                             href="/services"
-                            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-6 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 bg-slate-900/70 px-6 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                         >
                             Explore Our Services
                         </Link>
                     </div>
                 </div>
                 <div class="lg:col-span-4 flex justify-center">
-                    <div class="rounded-2xl border border-orange-500/30 bg-white/95 p-8 shadow-2xl max-w-xs w-full text-center">
+                    <div class="rounded-2xl border border-orange-500/30 bg-white/95 p-6 sm:p-8 shadow-2xl max-w-xs w-full text-center">
                         <img
                             src="/images/yum-logo.png"
                             alt="YUM IT SOLUTIONS LIMITED"
-                            class="mx-auto h-40 w-auto object-contain"
+                            class="mx-auto h-28 sm:h-40 w-auto object-contain"
                         />
                         <div class="mt-4 pt-4 border-t border-slate-200">
                             <p class="text-xs font-bold tracking-wider text-slate-900 uppercase">
@@ -381,14 +381,14 @@ const approachSteps = [
         </section>
 
         <!-- 8. Software Maintenance & Long-Term Support -->
-        <section class="py-16 lg:py-20 bg-slate-900 text-white">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+        <section class="py-12 sm:py-16 lg:py-20 bg-slate-900 text-white">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 lg:gap-8">
                 <div class="max-w-2xl">
                     <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-orange-300 mb-3">
                         <ShieldCheck class="h-4 w-4" />
                         Continuous Care &amp; SLA Support
                     </div>
-                    <h2 class="text-3xl font-bold tracking-tight">
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
                         We Take Responsibility for Long-Term System Operation
                     </h2>
                     <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
@@ -397,7 +397,7 @@ const approachSteps = [
                 </div>
                 <Link
                     href="/contact?type=service"
-                    class="shrink-0 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-slate-100 transition-colors"
+                    class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-slate-100 transition-colors"
                 >
                     Discuss Maintenance Plans
                     <ArrowRight class="h-4 w-4" />
@@ -491,26 +491,26 @@ const approachSteps = [
         </section>
 
         <!-- 11. Consultation / Project Enquiry CTA -->
-        <section class="py-16 lg:py-20 bg-white">
+        <section class="py-12 sm:py-16 lg:py-20 bg-white">
             <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-                <div class="rounded-2xl bg-slate-900 px-6 py-12 sm:px-12 text-center text-white shadow-xl">
-                    <h2 class="text-3xl font-bold tracking-tight">
+                <div class="rounded-2xl bg-slate-900 px-6 py-10 sm:py-12 sm:px-12 text-center text-white shadow-xl">
+                    <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">
                         Ready to Build or Upgrade Your Business Systems?
                     </h2>
-                    <p class="mt-4 text-slate-300 max-w-2xl mx-auto">
+                    <p class="mt-4 text-sm sm:text-base text-slate-300 max-w-2xl mx-auto">
                         Tell us about your operational goals, software project, or maintenance requirements. Our engineering team will respond promptly.
                     </p>
-                    <div class="mt-8 flex flex-wrap justify-center gap-4">
+                    <div class="mt-8 flex flex-col sm:flex-row sm:flex-wrap justify-center gap-3 sm:gap-4">
                         <Link
                             href="/contact?type=quotation"
-                            class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-orange-400 transition-colors"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-orange-400 transition-colors"
                         >
                             Request a Quotation
                             <ArrowRight class="h-4 w-4" />
                         </Link>
                         <Link
                             href="/contact?type=consultation"
-                            class="inline-flex items-center gap-2 rounded-lg border border-slate-700 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
+                            class="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-700 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                         >
                             Book a Consultation
                         </Link>

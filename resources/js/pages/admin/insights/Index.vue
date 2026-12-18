@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BlogPostItem, BreadcrumbItem } from '@/types';
 
@@ -65,10 +66,24 @@ const submit = () => {
     }
 };
 
-const deletePost = (id: number) => {
-    if (confirm('Delete this article?')) {
-        router.delete(`/admin/insights/${id}`);
+const deleteTargetId = ref<number | null>(null);
+const deleting = ref(false);
+
+const promptDeletePost = (id: number) => {
+    deleteTargetId.value = id;
+};
+
+const confirmDeletePost = () => {
+    if (deleteTargetId.value === null) {
+        return;
     }
+    deleting.value = true;
+    router.delete(`/admin/insights/${deleteTargetId.value}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTargetId.value = null;
+        },
+    });
 };
 </script>
 
@@ -111,7 +126,7 @@ const deletePost = (id: number) => {
                             <td class="px-4 py-3 capitalize">{{ post.status }}</td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button type="button" class="text-xs font-medium hover:underline" @click="openEdit(post)">Edit</button>
-                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="deletePost(post.id)">Delete</button>
+                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="promptDeletePost(post.id)">Delete</button>
                             </td>
                         </tr>
                     </tbody>
@@ -165,6 +180,16 @@ const deletePost = (id: number) => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="deleteTargetId !== null"
+                title="Delete Article"
+                description="Are you sure you want to delete this article? This action cannot be undone."
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTargetId = null; }"
+                @confirm="confirmDeletePost"
+            />
         </div>
     </AppLayout>
 </template>

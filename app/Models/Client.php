@@ -108,6 +108,14 @@ class Client extends Model
     }
 
     /**
+     * @return HasMany<SaasSubscription, $this>
+     */
+    public function saasSubscriptions(): HasMany
+    {
+        return $this->hasMany(SaasSubscription::class)->latest();
+    }
+
+    /**
      * @return HasMany<Communication, $this>
      */
     public function communications(): HasMany

@@ -4,6 +4,7 @@ use App\Models\PortfolioProject;
 use Database\Seeders\CompanySettingsSeeder;
 use Database\Seeders\PublicContentSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\SaasProductSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
@@ -13,6 +14,7 @@ beforeEach(function (): void {
         RolesAndPermissionsSeeder::class,
         CompanySettingsSeeder::class,
         PublicContentSeeder::class,
+        SaasProductSeeder::class,
     ]);
 });
 
@@ -23,6 +25,7 @@ it('renders all public corporate website pages', function (string $uri): void {
     '/about',
     '/services',
     '/services/custom-business-software',
+    '/products',
     '/pricing',
     '/portfolio',
     '/portfolio/enterprise-operations-billing-platform',

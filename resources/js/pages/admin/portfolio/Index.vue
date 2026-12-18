@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, PortfolioItem } from '@/types';
 
@@ -71,10 +72,24 @@ const submit = () => {
     }
 };
 
-const deleteProject = (id: number) => {
-    if (confirm('Delete this portfolio project?')) {
-        router.delete(`/admin/portfolio/${id}`);
+const deleteTargetId = ref<number | null>(null);
+const deleting = ref(false);
+
+const promptDeleteProject = (id: number) => {
+    deleteTargetId.value = id;
+};
+
+const confirmDeleteProject = () => {
+    if (deleteTargetId.value === null) {
+        return;
     }
+    deleting.value = true;
+    router.delete(`/admin/portfolio/${deleteTargetId.value}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTargetId.value = null;
+        },
+    });
 };
 </script>
 
@@ -119,7 +134,7 @@ const deleteProject = (id: number) => {
                             <td class="px-4 py-3 capitalize">{{ p.status }}</td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button type="button" class="text-xs font-medium hover:underline" @click="openEdit(p)">Edit</button>
-                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="deleteProject(p.id)">Delete</button>
+                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="promptDeleteProject(p.id)">Delete</button>
                             </td>
                         </tr>
                     </tbody>
@@ -190,6 +205,16 @@ const deleteProject = (id: number) => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="deleteTargetId !== null"
+                title="Delete Portfolio Project"
+                description="Are you sure you want to delete this portfolio project? This action cannot be undone."
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTargetId = null; }"
+                @confirm="confirmDeleteProject"
+            />
         </div>
     </AppLayout>
 </template>

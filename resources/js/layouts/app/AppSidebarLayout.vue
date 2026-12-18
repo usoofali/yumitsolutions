@@ -24,6 +24,6 @@ withDefaults(defineProps<Props>(), {
                 <slot />
             </div>
         </AppContent>
-        <Toaster />
+        <Toaster position="top-right" rich-colors />
     </AppShell>
 </template>

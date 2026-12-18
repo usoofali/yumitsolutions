@@ -84,6 +84,7 @@ class ClientController extends Controller
             'invoices',
             'payments',
             'maintenanceContracts',
+            'saasSubscriptions.product:id,name',
             'supportTickets',
             'communications.user:id,name',
             'communications.project:id,title',

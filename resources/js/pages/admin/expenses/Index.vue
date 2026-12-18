@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -48,10 +49,24 @@ const submit = () => {
     });
 };
 
-const deleteExpense = (id: number) => {
-    if (confirm('Delete this expense record?')) {
-        router.delete(`/admin/expenses/${id}`);
+const deleteTargetId = ref<number | null>(null);
+const deleting = ref(false);
+
+const promptDeleteExpense = (id: number) => {
+    deleteTargetId.value = id;
+};
+
+const confirmDeleteExpense = () => {
+    if (deleteTargetId.value === null) {
+        return;
     }
+    deleting.value = true;
+    router.delete(`/admin/expenses/${deleteTargetId.value}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTargetId.value = null;
+        },
+    });
 };
 </script>
 
@@ -99,7 +114,7 @@ const deleteExpense = (id: number) => {
                             </td>
                             <td class="px-4 py-3 font-mono text-xs">{{ e.currency }} {{ Number(e.amount).toLocaleString() }}</td>
                             <td class="px-4 py-3 text-right">
-                                <button type="button" class="text-xs text-rose-600 hover:underline" @click="deleteExpense(e.id)">Delete</button>
+                                <button type="button" class="text-xs text-rose-600 hover:underline" @click="promptDeleteExpense(e.id)">Delete</button>
                             </td>
                         </tr>
                         <tr v-if="!expenses.data.length">
@@ -165,6 +180,16 @@ const deleteExpense = (id: number) => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="deleteTargetId !== null"
+                title="Delete Expense Record"
+                description="Are you sure you want to delete this expense record? This action cannot be undone."
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTargetId = null; }"
+                @confirm="confirmDeleteExpense"
+            />
         </div>
     </AppLayout>
 </template>

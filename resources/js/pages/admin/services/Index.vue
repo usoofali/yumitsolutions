@@ -2,6 +2,7 @@
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Plus } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem, ServiceItem } from '@/types';
 
@@ -73,10 +74,24 @@ const submit = () => {
     }
 };
 
-const deleteService = (id: number) => {
-    if (confirm('Delete this service?')) {
-        router.delete(`/admin/services/${id}`);
+const deleteTargetId = ref<number | null>(null);
+const deleting = ref(false);
+
+const promptDeleteService = (id: number) => {
+    deleteTargetId.value = id;
+};
+
+const confirmDeleteService = () => {
+    if (deleteTargetId.value === null) {
+        return;
     }
+    deleting.value = true;
+    router.delete(`/admin/services/${deleteTargetId.value}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTargetId.value = null;
+        },
+    });
 };
 </script>
 
@@ -132,7 +147,7 @@ const deleteService = (id: number) => {
                             </td>
                             <td class="px-4 py-3 text-right space-x-2">
                                 <button type="button" class="text-xs font-medium hover:underline" @click="openEdit(svc)">Edit</button>
-                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="deleteService(svc.id)">Delete</button>
+                                <button type="button" class="text-xs font-medium text-rose-600 hover:underline" @click="promptDeleteService(svc.id)">Delete</button>
                             </td>
                         </tr>
                     </tbody>
@@ -202,6 +217,16 @@ const deleteService = (id: number) => {
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="deleteTargetId !== null"
+                title="Delete Service"
+                description="Are you sure you want to delete this service from the catalog? This action cannot be undone."
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTargetId = null; }"
+                @confirm="confirmDeleteService"
+            />
         </div>
     </AppLayout>
 </template>

@@ -11,6 +11,7 @@ import {
     X,
 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { Toaster } from '@/components/ui/sonner';
 import type { CompanyProfile, VisitorCurrency } from '@/types';
 
 const props = withDefaults(
@@ -83,6 +84,7 @@ const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Services', href: '/services' },
+    { label: 'Products', href: '/products' },
     { label: 'Pricing', href: '/pricing' },
     { label: 'Portfolio', href: '/portfolio' },
     { label: 'Our Approach', href: '/approach' },
@@ -110,17 +112,18 @@ const isActive = (href: string) => {
 
         <!-- Top Utility Bar -->
         <div class="bg-slate-950 text-slate-300 text-xs border-b border-orange-500/30">
-            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-4">
+            <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
+                <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <span class="inline-flex items-center gap-1.5 text-orange-400 font-medium">
-                        <ShieldCheck class="h-3.5 w-3.5" />
-                        {{ company.tagline }}
+                        <ShieldCheck class="h-3.5 w-3.5 shrink-0" />
+                        <span>{{ company.tagline }}</span>
                     </span>
-                    <span v-if="company.rc_number" class="hidden md:inline text-slate-400">
-                        RC: {{ company.rc_number }}
+                    <span v-if="company.rc_number" class="inline-flex items-center gap-1.5 text-slate-300 font-medium">
+                        <span class="text-slate-600">&bull;</span>
+                        <span>RC: {{ company.rc_number }}</span>
                     </span>
                 </div>
-                <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-4">
                     <a
                         :href="`mailto:${company.email}`"
                         class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
@@ -130,7 +133,7 @@ const isActive = (href: string) => {
                     </a>
                     <a
                         :href="`tel:${company.phone}`"
-                        class="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                        class="hidden md:inline-flex items-center gap-1.5 hover:text-white transition-colors"
                     >
                         <Phone class="h-3.5 w-3.5 text-orange-400" />
                         {{ company.phone }}
@@ -160,29 +163,29 @@ const isActive = (href: string) => {
         <!-- Primary Navigation -->
         <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200/80">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <div class="flex h-16 items-center justify-between">
-                    <Link href="/" class="flex items-center gap-3">
+                <div class="flex h-16 items-center justify-between gap-4">
+                    <Link href="/" class="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
                         <img
                             :src="logoSrc"
                             :alt="company.company_name"
-                            class="h-11 w-auto object-contain"
+                            class="h-10 sm:h-11 w-auto object-contain shrink-0"
                         />
-                        <div class="leading-tight">
-                            <span class="block text-base font-bold tracking-tight text-slate-900">
+                        <div class="leading-tight min-w-0">
+                            <span class="block text-sm sm:text-base font-bold tracking-tight text-slate-900 truncate">
                                 {{ company.company_name }}
                             </span>
-                            <span class="hidden sm:block text-[11px] font-medium text-orange-600">
+                            <span class="hidden sm:block text-[11px] font-medium text-orange-600 truncate">
                                 {{ company.tagline }}
                             </span>
                         </div>
                     </Link>
 
-                    <nav class="hidden lg:flex items-center gap-1">
+                    <nav class="hidden xl:flex items-center gap-1 shrink-0">
                         <Link
                             v-for="link in navLinks"
                             :key="link.href"
                             :href="link.href"
-                            class="px-3 py-2 text-sm font-medium rounded-md transition-colors"
+                            class="px-2.5 py-2 text-sm font-medium rounded-md whitespace-nowrap transition-colors"
                             :class="
                                 isActive(link.href)
                                     ? 'text-orange-600 bg-orange-50'
@@ -193,16 +196,16 @@ const isActive = (href: string) => {
                         </Link>
                     </nav>
 
-                    <div class="hidden lg:flex items-center gap-3">
+                    <div class="hidden xl:flex items-center gap-3 shrink-0">
                         <Link
                             href="/admin"
-                            class="text-xs font-medium text-slate-500 hover:text-slate-900 transition-colors"
+                            class="text-xs font-medium text-slate-500 hover:text-slate-900 whitespace-nowrap transition-colors"
                         >
                             Staff Portal
                         </Link>
                         <Link
                             href="/contact?type=consultation"
-                            class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors"
+                            class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shadow-sm hover:bg-slate-800 transition-colors"
                         >
                             Request Consultation
                             <ArrowRight class="h-4 w-4 text-orange-400" />
@@ -211,7 +214,7 @@ const isActive = (href: string) => {
 
                     <button
                         type="button"
-                        class="lg:hidden rounded-md p-2 text-slate-600 hover:bg-slate-100"
+                        class="xl:hidden rounded-md p-2 text-slate-600 hover:bg-slate-100 shrink-0"
                         aria-label="Toggle Menu"
                         @click="mobileMenuOpen = !mobileMenuOpen"
                     >
@@ -221,10 +224,10 @@ const isActive = (href: string) => {
                 </div>
             </div>
 
-            <!-- Mobile Drawer -->
+            <!-- Mobile / Medium Screen Drawer -->
             <div
                 v-if="mobileMenuOpen"
-                class="lg:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1"
+                class="xl:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-1 shadow-lg"
             >
                 <Link
                     v-for="link in navLinks"
@@ -233,7 +236,7 @@ const isActive = (href: string) => {
                     class="block rounded-md px-3 py-2 text-sm font-medium"
                     :class="
                         isActive(link.href)
-                            ? 'bg-emerald-50 text-emerald-700'
+                            ? 'bg-orange-50 text-orange-600'
                             : 'text-slate-700 hover:bg-slate-100'
                     "
                     @click="mobileMenuOpen = false"
@@ -315,6 +318,7 @@ const isActive = (href: string) => {
                         </h3>
                         <ul class="space-y-2.5 text-sm">
                             <li><Link href="/services" class="hover:text-white transition-colors">Software Engineering</Link></li>
+                            <li><Link href="/products" class="hover:text-white transition-colors">SaaS Products</Link></li>
                             <li><Link href="/services" class="hover:text-white transition-colors">Website Development</Link></li>
                             <li><Link href="/services" class="hover:text-white transition-colors">Maintenance &amp; Support</Link></li>
                             <li><Link href="/services" class="hover:text-white transition-colors">Cybersecurity &amp; Consulting</Link></li>
@@ -353,5 +357,7 @@ const isActive = (href: string) => {
                 </div>
             </div>
         </footer>
+
+        <Toaster position="top-right" rich-colors />
     </div>
 </template>

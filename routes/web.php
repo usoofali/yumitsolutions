@@ -16,6 +16,8 @@ use App\Http\Controllers\Admin\PortfolioController as AdminPortfolioController;
 use App\Http\Controllers\Admin\ProjectController as AdminProjectController;
 use App\Http\Controllers\Admin\QuotationController as AdminQuotationController;
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
+use App\Http\Controllers\Admin\SaasProductController as AdminSaasProductController;
+use App\Http\Controllers\Admin\SaasSubscriptionController as AdminSaasSubscriptionController;
 use App\Http\Controllers\Admin\ServiceController as AdminServiceController;
 use App\Http\Controllers\Admin\SettingsController as AdminSettingsController;
 use App\Http\Controllers\Admin\SupportTicketController as AdminSupportTicketController;
@@ -25,6 +27,7 @@ use App\Http\Controllers\Public\HomeController;
 use App\Http\Controllers\Public\InsightController;
 use App\Http\Controllers\Public\PageController;
 use App\Http\Controllers\Public\PortfolioController;
+use App\Http\Controllers\Public\ProductController;
 use App\Http\Controllers\Public\ServiceController;
 use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Http\Request;
@@ -37,6 +40,7 @@ Route::get('/approach', [PageController::class, 'approach'])->name('approach');
 
 Route::get('/services', [ServiceController::class, 'index'])->name('services.index');
 Route::get('/services/{service:slug}', [ServiceController::class, 'show'])->name('services.show');
+Route::get('/products', ProductController::class)->name('products');
 Route::get('/pricing', [ServiceController::class, 'pricing'])->name('pricing');
 
 Route::get('/portfolio', [PortfolioController::class, 'index'])->name('portfolio.index');
@@ -252,6 +256,48 @@ Route::prefix('admin')
         Route::post('/maintenance/{maintenance}/send-renewal-notice', [AdminMaintenanceController::class, 'sendRenewalNotice'])
             ->middleware('permission:maintenance.update')
             ->name('maintenance.send-renewal-notice');
+
+        // SaaS Products & Subscriptions
+        Route::get('/saas-products', [AdminSaasProductController::class, 'index'])
+            ->middleware('permission:saas.view')
+            ->name('saas-products.index');
+        Route::post('/saas-products', [AdminSaasProductController::class, 'store'])
+            ->middleware('permission:saas.create')
+            ->name('saas-products.store');
+        Route::put('/saas-products/{saasProduct}', [AdminSaasProductController::class, 'update'])
+            ->middleware('permission:saas.update')
+            ->name('saas-products.update');
+        Route::delete('/saas-products/{saasProduct}', [AdminSaasProductController::class, 'destroy'])
+            ->middleware('permission:saas.delete')
+            ->name('saas-products.destroy');
+
+        Route::get('/saas-subscriptions', [AdminSaasSubscriptionController::class, 'index'])
+            ->middleware('permission:saas.view')
+            ->name('saas-subscriptions.index');
+        Route::post('/saas-subscriptions', [AdminSaasSubscriptionController::class, 'store'])
+            ->middleware('permission:saas.create')
+            ->name('saas-subscriptions.store');
+        Route::get('/saas-subscriptions/{saasSubscription}', [AdminSaasSubscriptionController::class, 'show'])
+            ->middleware('permission:saas.view')
+            ->name('saas-subscriptions.show');
+        Route::put('/saas-subscriptions/{saasSubscription}', [AdminSaasSubscriptionController::class, 'update'])
+            ->middleware('permission:saas.update')
+            ->name('saas-subscriptions.update');
+        Route::post('/saas-subscriptions/{saasSubscription}/onboarding-quotation', [AdminSaasSubscriptionController::class, 'onboardingQuotation'])
+            ->middleware('permission:quotations.create')
+            ->name('saas-subscriptions.onboarding-quotation');
+        Route::post('/saas-subscriptions/{saasSubscription}/onboarding-invoice', [AdminSaasSubscriptionController::class, 'onboardingInvoice'])
+            ->middleware('permission:invoices.create')
+            ->name('saas-subscriptions.onboarding-invoice');
+        Route::post('/saas-subscriptions/{saasSubscription}/renewal-invoice', [AdminSaasSubscriptionController::class, 'renewalInvoice'])
+            ->middleware('permission:invoices.create')
+            ->name('saas-subscriptions.renewal-invoice');
+        Route::post('/saas-subscriptions/{saasSubscription}/send-renewal-notice', [AdminSaasSubscriptionController::class, 'sendRenewalNotice'])
+            ->middleware('permission:saas.update')
+            ->name('saas-subscriptions.send-renewal-notice');
+        Route::post('/saas-subscriptions/{saasSubscription}/advance-period', [AdminSaasSubscriptionController::class, 'advancePeriod'])
+            ->middleware('permission:saas.update')
+            ->name('saas-subscriptions.advance-period');
 
         // Support Tickets
         Route::get('/tickets', [AdminSupportTicketController::class, 'index'])

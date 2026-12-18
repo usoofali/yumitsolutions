@@ -22,6 +22,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'invoices' => ['invoices.view', 'invoices.create', 'invoices.update', 'invoices.cancel'],
             'payments' => ['payments.view', 'payments.create', 'payments.delete'],
             'maintenance' => ['maintenance.view', 'maintenance.create', 'maintenance.update', 'maintenance.delete'],
+            'saas' => ['saas.view', 'saas.create', 'saas.update', 'saas.delete'],
             'tickets' => ['tickets.view', 'tickets.create', 'tickets.update', 'tickets.delete'],
             'expenses' => ['expenses.view', 'expenses.create', 'expenses.update', 'expenses.delete'],
             'reports' => ['reports.view', 'reports.export'],
@@ -96,6 +97,7 @@ class RolesAndPermissionsSeeder extends Seeder
                     ->only([
                         'dashboard.view', 'clients.view', 'projects.view',
                         'maintenance.view', 'maintenance.update',
+                        'saas.view',
                         'tickets.view', 'tickets.create', 'tickets.update',
                     ])
                     ->values()

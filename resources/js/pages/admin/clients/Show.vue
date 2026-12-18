@@ -65,6 +65,15 @@ const props = defineProps<{
             renewal_date: string;
             status: string;
         }>;
+        saas_subscriptions: Array<{
+            id: number;
+            subscription_code: string;
+            instance_domain: string | null;
+            billing_cycle: string;
+            next_billing_date: string;
+            status: string;
+            product?: { id: number; name: string } | null;
+        }>;
         support_tickets: Array<{
             id: number;
             ticket_reference: string;
@@ -323,6 +332,30 @@ const uploadDocument = () => {
 
             <!-- Maintenance & Support Tab -->
             <div v-if="activeTab === 'services'" class="space-y-6">
+                <div class="rounded-xl border bg-card p-6 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h2 class="font-semibold">SaaS Subscriptions</h2>
+                        <Link href="/admin/saas-subscriptions" class="text-xs font-medium text-orange-600 hover:underline">
+                            Manage Subscriptions &rarr;
+                        </Link>
+                    </div>
+                    <div v-for="sub in client.saas_subscriptions" :key="sub.id" class="flex items-center justify-between border-b py-2 text-sm">
+                        <div>
+                            <Link :href="`/admin/saas-subscriptions/${sub.id}`" class="font-medium hover:underline">
+                                {{ sub.subscription_code }} — {{ sub.product?.name ?? 'SaaS System' }}
+                            </Link>
+                            <div class="text-xs text-muted-foreground capitalize">
+                                {{ sub.billing_cycle }}
+                                <span v-if="sub.instance_domain"> &bull; {{ sub.instance_domain }}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="capitalize text-xs block">{{ sub.status.replace('_', ' ') }}</span>
+                            <span class="text-[11px] text-muted-foreground">Renews {{ sub.next_billing_date }}</span>
+                        </div>
+                    </div>
+                    <div v-if="!client.saas_subscriptions.length" class="text-sm text-muted-foreground">No SaaS subscriptions yet.</div>
+                </div>
                 <div class="rounded-xl border bg-card p-6 space-y-3">
                     <h2 class="font-semibold">Maintenance Contracts</h2>
                     <div v-for="m in client.maintenance_contracts" :key="m.id" class="flex items-center justify-between border-b py-2 text-sm">

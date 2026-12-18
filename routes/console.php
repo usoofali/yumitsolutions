@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('yum:send-payment-reminders')->dailyAt('08:00');
 Schedule::command('yum:check-maintenance-renewals --notify-clients')->dailyAt('08:30');
+Schedule::command('yum:check-saas-renewals --notify-clients')->dailyAt('08:45');

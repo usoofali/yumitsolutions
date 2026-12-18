@@ -8,6 +8,7 @@ use App\Models\Lead;
 use App\Models\MaintenanceContract;
 use App\Models\Project;
 use App\Models\Quotation;
+use App\Models\SaasSubscription;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -79,6 +80,35 @@ class CalendarController extends Controller
                     'date' => $l->follow_up_date?->toDateString(),
                     'href' => '/admin/leads',
                 ]);
+            });
+
+        SaasSubscription::query()
+            ->with('product:id,name')
+            ->whereIn('status', ['trial', 'active', 'past_due'])
+            ->get()
+            ->each(function (SaasSubscription $s) use ($events): void {
+                $events->push([
+                    'type' => 'SaaS Renewal',
+                    'title' => "{$s->subscription_code} — {$s->product->name}",
+                    'date' => $s->next_billing_date->toDateString(),
+                    'href' => "/admin/saas-subscriptions/{$s->id}",
+                ]);
+                if ($s->domain_expiry_date !== null) {
+                    $events->push([
+                        'type' => 'Domain Expiry',
+                        'title' => "{$s->subscription_code} — {$s->instance_domain}",
+                        'date' => $s->domain_expiry_date->toDateString(),
+                        'href' => "/admin/saas-subscriptions/{$s->id}",
+                    ]);
+                }
+                if ($s->ssl_expiry_date !== null) {
+                    $events->push([
+                        'type' => 'SSL Expiry',
+                        'title' => "{$s->subscription_code} — {$s->instance_domain}",
+                        'date' => $s->ssl_expiry_date->toDateString(),
+                        'href' => "/admin/saas-subscriptions/{$s->id}",
+                    ]);
+                }
             });
 
         $sorted = $events->sortBy('date')->values();

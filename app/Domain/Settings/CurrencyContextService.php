@@ -3,6 +3,8 @@
 namespace App\Domain\Settings;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 
 class CurrencyContextService
 {
@@ -25,10 +27,10 @@ class CurrencyContextService
             return $this->format($sessionCurrency, $sessionCurrency === 'NGN' ? 'NG' : 'INTL');
         }
 
-        $countryHeader = $this->detectCountryCode($request);
+        $countryCode = $this->detectCountryCode($request);
 
-        if ($countryHeader !== null && $countryHeader !== 'NG') {
-            return $this->format('USD', $countryHeader);
+        if ($countryCode !== null && $countryCode !== 'NG') {
+            return $this->format('USD', $countryCode);
         }
 
         return $this->format('NGN', 'NG');
@@ -41,6 +43,49 @@ class CurrencyContextService
             if ($value !== '' && $value !== 'XX' && $value !== 'T1') {
                 return $value;
             }
+        }
+
+        $ip = $request->ip();
+        if (! is_string($ip) || $ip === '') {
+            return null;
+        }
+
+        $isPublicIp = filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+
+        if (! $isPublicIp) {
+            if (app()->runningUnitTests()) {
+                return null;
+            }
+
+            return $this->lookupCountryFromIp(null, 'geo_country:local', 60);
+        }
+
+        return $this->lookupCountryFromIp($ip, "geo_country:{$ip}", 21600);
+    }
+
+    private function lookupCountryFromIp(?string $ip, string $cacheKey, int $ttlSeconds): ?string
+    {
+        $cached = Cache::get($cacheKey);
+        if (is_string($cached) && $cached !== '') {
+            return $cached;
+        }
+
+        try {
+            $url = $ip !== null
+                ? "http://ip-api.com/json/{$ip}?fields=status,countryCode"
+                : 'http://ip-api.com/json/?fields=status,countryCode';
+
+            $response = Http::timeout(2)->get($url);
+            if ($response->successful() && $response->json('status') === 'success') {
+                $country = strtoupper(trim((string) $response->json('countryCode', '')));
+                if (strlen($country) === 2) {
+                    Cache::put($cacheKey, $country, $ttlSeconds);
+
+                    return $country;
+                }
+            }
+        } catch (\Throwable) {
+            return null;
         }
 
         return null;
