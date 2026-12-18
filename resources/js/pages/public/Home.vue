@@ -81,12 +81,12 @@ const approachSteps = [
     >
         <!-- 1. Hero Section -->
         <section class="relative overflow-hidden bg-slate-950 text-white">
-            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(16,185,129,0.16),transparent_50%)]" />
-            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-20 lg:py-28">
-                <div class="max-w-3xl">
-                    <div class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-1 text-xs font-semibold text-emerald-300 mb-6">
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(249,115,22,0.22),transparent_55%)]" />
+            <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 grid lg:grid-cols-12 gap-12 items-center">
+                <div class="lg:col-span-8">
+                    <div class="inline-flex items-center gap-2 rounded-full border border-orange-500/40 bg-orange-500/10 px-3.5 py-1 text-xs font-semibold text-orange-300 mb-6">
                         <Cpu class="h-3.5 w-3.5" />
-                        Engineering Technology. Empowering Businesses.
+                        Smart Solutions, Bold Innovations &bull; RC: 8042677
                     </div>
                     <h1 class="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.1] text-white">
                         Technology That Works for Your Business. Today and Tomorrow.
@@ -97,7 +97,7 @@ const approachSteps = [
                     <div class="mt-10 flex flex-wrap items-center gap-4">
                         <Link
                             href="/contact?type=consultation"
-                            class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3.5 text-sm font-semibold text-slate-950 shadow-lg hover:bg-emerald-400 transition-colors"
+                            class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3.5 text-sm font-semibold text-white shadow-lg hover:bg-orange-600 transition-colors"
                         >
                             Request a Consultation
                             <ArrowRight class="h-4 w-4" />
@@ -110,6 +110,23 @@ const approachSteps = [
                         </Link>
                     </div>
                 </div>
+                <div class="lg:col-span-4 flex justify-center">
+                    <div class="rounded-2xl border border-orange-500/30 bg-white/95 p-8 shadow-2xl max-w-xs w-full text-center">
+                        <img
+                            src="/images/yum-logo.png"
+                            alt="YUM IT SOLUTIONS LIMITED"
+                            class="mx-auto h-40 w-auto object-contain"
+                        />
+                        <div class="mt-4 pt-4 border-t border-slate-200">
+                            <p class="text-xs font-bold tracking-wider text-slate-900 uppercase">
+                                YUM IT SOLUTIONS LIMITED
+                            </p>
+                            <p class="text-xs font-medium text-orange-600 mt-1">
+                                Engineering Technology. Empowering Businesses.
+                            </p>
+                        </div>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -117,7 +134,7 @@ const approachSteps = [
         <section class="py-16 lg:py-20 bg-white border-b border-slate-100">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                         Who We Are
                     </p>
                     <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -133,7 +150,7 @@ const approachSteps = [
                         <div class="mt-1 text-xs font-medium text-slate-600">Core Technology Practice Areas</div>
                     </div>
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
-                        <div class="text-2xl font-bold text-emerald-600">Full-Cycle</div>
+                        <div class="text-2xl font-bold text-orange-600">Full-Cycle</div>
                         <div class="mt-1 text-xs font-medium text-slate-600">Discovery to Long-Term Care</div>
                     </div>
                     <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
@@ -153,7 +170,7 @@ const approachSteps = [
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                             Our Capabilities
                         </p>
                         <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -162,7 +179,7 @@ const approachSteps = [
                     </div>
                     <Link
                         href="/services"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-800"
                     >
                         View all services
                         <ArrowRight class="h-4 w-4" />
@@ -176,7 +193,7 @@ const approachSteps = [
                         class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs hover:shadow-md transition-shadow flex flex-col justify-between"
                     >
                         <div>
-                            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-900 text-emerald-400 mb-4">
+                            <div class="flex h-11 w-11 items-center justify-center rounded-lg bg-slate-900 text-orange-400 mb-4">
                                 <component
                                     :is="iconMap[category.icon ?? 'Code2'] ?? Layers"
                                     class="h-5 w-5"
@@ -194,7 +211,7 @@ const approachSteps = [
                                 v-for="svc in (category.services ?? []).slice(0, 2)"
                                 :key="svc.id"
                                 :href="`/services/${svc.slug}`"
-                                class="text-xs font-medium text-emerald-700 hover:underline"
+                                class="text-xs font-medium text-orange-700 hover:underline"
                             >
                                 {{ svc.name }} &rarr;
                             </Link>
@@ -208,7 +225,7 @@ const approachSteps = [
         <section class="py-16 lg:py-24 bg-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="max-w-2xl mb-12">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                         Business Impact
                     </p>
                     <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -227,7 +244,7 @@ const approachSteps = [
                         <h3 class="mt-1 text-lg font-semibold text-slate-900">
                             {{ item.problem }}
                         </h3>
-                        <div class="mt-4 text-xs font-semibold uppercase tracking-wider text-emerald-600">
+                        <div class="mt-4 text-xs font-semibold uppercase tracking-wider text-orange-600">
                             YUM IT Solution
                         </div>
                         <p class="mt-1 text-sm text-slate-600 leading-relaxed">
@@ -251,22 +268,22 @@ const approachSteps = [
                 </div>
                 <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-6">
-                        <CheckCircle2 class="h-6 w-6 text-emerald-400 mb-3" />
+                        <CheckCircle2 class="h-6 w-6 text-orange-400 mb-3" />
                         <h3 class="font-semibold">Engineering Excellence</h3>
                         <p class="mt-2 text-sm text-slate-400">Clean, tested, modular systems built for real-world scale.</p>
                     </div>
                     <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-6">
-                        <Lock class="h-6 w-6 text-emerald-400 mb-3" />
+                        <Lock class="h-6 w-6 text-orange-400 mb-3" />
                         <h3 class="font-semibold">Security &amp; Reliability</h3>
                         <p class="mt-2 text-sm text-slate-400">Role-based access, audit trails, and verified backups by default.</p>
                     </div>
                     <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-6">
-                        <Wrench class="h-6 w-6 text-emerald-400 mb-3" />
+                        <Wrench class="h-6 w-6 text-orange-400 mb-3" />
                         <h3 class="font-semibold">Long-Term Accountability</h3>
                         <p class="mt-2 text-sm text-slate-400">Structured maintenance and SLA support long after deployment.</p>
                     </div>
                     <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-6">
-                        <TrendingUp class="h-6 w-6 text-emerald-400 mb-3" />
+                        <TrendingUp class="h-6 w-6 text-orange-400 mb-3" />
                         <h3 class="font-semibold">Business-First Focus</h3>
                         <p class="mt-2 text-sm text-slate-400">Every technical decision is tied to measurable business value.</p>
                     </div>
@@ -279,7 +296,7 @@ const approachSteps = [
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                             Selected Work
                         </p>
                         <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -288,7 +305,7 @@ const approachSteps = [
                     </div>
                     <Link
                         href="/portfolio"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-800"
                     >
                         View all projects
                         <ArrowRight class="h-4 w-4" />
@@ -300,13 +317,13 @@ const approachSteps = [
                         v-for="project in featuredPortfolio"
                         :key="project.id"
                         :href="`/portfolio/${project.slug}`"
-                        class="group rounded-xl border border-slate-200 bg-white p-6 hover:border-emerald-500/60 hover:shadow-md transition-all flex flex-col justify-between"
+                        class="group rounded-xl border border-slate-200 bg-white p-6 hover:border-orange-500/60 hover:shadow-md transition-all flex flex-col justify-between"
                     >
                         <div>
-                            <div class="text-xs font-semibold text-emerald-700">
+                            <div class="text-xs font-semibold text-orange-700">
                                 {{ project.category }}
                             </div>
-                            <h3 class="mt-2 text-lg font-semibold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                            <h3 class="mt-2 text-lg font-semibold text-slate-900 group-hover:text-orange-700 transition-colors">
                                 {{ project.title }}
                             </h3>
                             <p class="mt-2 text-sm text-slate-600 line-clamp-3">
@@ -327,7 +344,7 @@ const approachSteps = [
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                             Delivery Methodology
                         </p>
                         <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -336,7 +353,7 @@ const approachSteps = [
                     </div>
                     <Link
                         href="/approach"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-800"
                     >
                         Read our full approach
                         <ArrowRight class="h-4 w-4" />
@@ -349,7 +366,7 @@ const approachSteps = [
                         :key="item.step"
                         class="rounded-xl border border-slate-200 bg-white p-6"
                     >
-                        <span class="text-xs font-bold tracking-widest text-emerald-600">
+                        <span class="text-xs font-bold tracking-widest text-orange-600">
                             STEP {{ item.step }}
                         </span>
                         <h3 class="mt-2 text-lg font-semibold text-slate-900">
@@ -364,23 +381,23 @@ const approachSteps = [
         </section>
 
         <!-- 8. Software Maintenance & Long-Term Support -->
-        <section class="py-16 lg:py-20 bg-emerald-950 text-white">
+        <section class="py-16 lg:py-20 bg-slate-900 text-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
                 <div class="max-w-2xl">
-                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-emerald-300 mb-3">
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-orange-300 mb-3">
                         <ShieldCheck class="h-4 w-4" />
                         Continuous Care &amp; SLA Support
                     </div>
                     <h2 class="text-3xl font-bold tracking-tight">
                         We Take Responsibility for Long-Term System Operation
                     </h2>
-                    <p class="mt-3 text-emerald-100/80 text-sm sm:text-base leading-relaxed">
+                    <p class="mt-3 text-slate-300 text-sm sm:text-base leading-relaxed">
                         Choose from Basic Care, Professional Care, or Enterprise Care maintenance plans—covering routine updates, security reviews, automated backups, performance monitoring, and priority technical support.
                     </p>
                 </div>
                 <Link
                     href="/contact?type=service"
-                    class="shrink-0 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-emerald-950 hover:bg-emerald-50 transition-colors"
+                    class="shrink-0 inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-sm font-semibold text-slate-950 hover:bg-slate-100 transition-colors"
                 >
                     Discuss Maintenance Plans
                     <ArrowRight class="h-4 w-4" />
@@ -392,7 +409,7 @@ const approachSteps = [
         <section v-if="testimonials.length" class="py-16 lg:py-24 bg-white">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="text-center max-w-2xl mx-auto mb-12">
-                    <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                    <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                         Client Feedback
                     </p>
                     <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -406,7 +423,7 @@ const approachSteps = [
                         class="rounded-xl border border-slate-200 bg-slate-50/70 p-7"
                     >
                         <div class="flex items-center justify-between mb-4">
-                            <Quote class="h-6 w-6 text-emerald-500" />
+                            <Quote class="h-6 w-6 text-orange-500" />
                             <div class="flex items-center gap-0.5 text-amber-500">
                                 <Star
                                     v-for="n in t.rating"
@@ -434,7 +451,7 @@ const approachSteps = [
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
                     <div>
-                        <p class="text-xs font-semibold uppercase tracking-widest text-emerald-600 mb-2">
+                        <p class="text-xs font-semibold uppercase tracking-widest text-orange-600 mb-2">
                             Insights &amp; Resources
                         </p>
                         <h2 class="text-3xl font-bold tracking-tight text-slate-900">
@@ -443,7 +460,7 @@ const approachSteps = [
                     </div>
                     <Link
                         href="/insights"
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-800"
                     >
                         All insights
                         <ArrowRight class="h-4 w-4" />
@@ -457,7 +474,7 @@ const approachSteps = [
                         class="rounded-xl border border-slate-200 bg-white p-6 hover:shadow-md transition-shadow flex flex-col justify-between"
                     >
                         <div>
-                            <span class="text-xs font-semibold text-emerald-700">{{ post.category }}</span>
+                            <span class="text-xs font-semibold text-orange-700">{{ post.category }}</span>
                             <h3 class="mt-2 text-lg font-semibold text-slate-900">
                                 {{ post.title }}
                             </h3>
@@ -465,7 +482,7 @@ const approachSteps = [
                                 {{ post.excerpt }}
                             </p>
                         </div>
-                        <div class="mt-4 text-xs font-medium text-emerald-700">
+                        <div class="mt-4 text-xs font-medium text-orange-700">
                             Read article &rarr;
                         </div>
                     </Link>
@@ -486,7 +503,7 @@ const approachSteps = [
                     <div class="mt-8 flex flex-wrap justify-center gap-4">
                         <Link
                             href="/contact?type=quotation"
-                            class="inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+                            class="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-6 py-3 text-sm font-semibold text-slate-950 hover:bg-orange-400 transition-colors"
                         >
                             Request a Quotation
                             <ArrowRight class="h-4 w-4" />

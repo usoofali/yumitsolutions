@@ -19,13 +19,13 @@ defineProps<{
             <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
                 <Link
                     href="/insights"
-                    class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 hover:underline mb-6"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-700 hover:underline mb-6"
                 >
                     <ArrowLeft class="h-3.5 w-3.5" />
                     Back to Insights
                 </Link>
 
-                <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">
+                <div class="text-xs font-semibold uppercase tracking-wider text-orange-700">
                     {{ post.category }}
                 </div>
                 <h1 class="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-slate-900">
@@ -62,7 +62,7 @@ defineProps<{
                         :href="`/insights/${rel.slug}`"
                         class="rounded-xl border border-slate-200 bg-white p-5 hover:shadow-sm"
                     >
-                        <div class="text-xs font-semibold text-emerald-700">{{ rel.category }}</div>
+                        <div class="text-xs font-semibold text-orange-700">{{ rel.category }}</div>
                         <div class="mt-1 font-semibold text-sm text-slate-900">{{ rel.title }}</div>
                     </Link>
                 </div>

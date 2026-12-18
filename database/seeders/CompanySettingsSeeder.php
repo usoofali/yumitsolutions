@@ -10,12 +10,14 @@ class CompanySettingsSeeder extends Seeder
     public function run(CompanySettingsService $settingsService): void
     {
         $settingsService->setMany([
-            'company_name' => ['group' => 'general', 'value' => 'YUM IT Solutions Ltd'],
-            'tagline' => ['group' => 'general', 'value' => 'Engineering Technology. Empowering Businesses.'],
-            'email' => ['group' => 'contact', 'value' => 'info@yumitsolutions.com'],
-            'phone' => ['group' => 'contact', 'value' => '+2348167768410'],
+            'company_name' => ['group' => 'general', 'value' => 'YUM IT SOLUTIONS LIMITED'],
+            'rc_number' => ['group' => 'general', 'value' => '8042677'],
+            'tagline' => ['group' => 'general', 'value' => 'Smart Solutions, Bold Innovations'],
+            'logo_path' => ['group' => 'general', 'value' => 'branding/yum-logo.png'],
+            'email' => ['group' => 'contact', 'value' => 'yumitsolutions@gmail.com'],
+            'phone' => ['group' => 'contact', 'value' => '+234 816 776 8410'],
             'whatsapp_number' => ['group' => 'contact', 'value' => '+2348167768410'],
-            'address' => ['group' => 'contact', 'value' => 'Gusau, Zamfara State, Nigeria'],
+            'address' => ['group' => 'contact', 'value' => 'No. 10 Dan Sarki Plaza, Opp. Mallam Yahaya Gusau, Federal Secretariat, Gusau, Zamfara State.'],
             'website_url' => ['group' => 'general', 'value' => 'https://yumitsolutions.com'],
             'default_currency' => ['group' => 'finance', 'value' => 'NGN'],
             'supported_currencies' => ['group' => 'finance', 'value' => ['NGN', 'USD'], 'type' => 'json'],
@@ -25,7 +27,7 @@ class CompanySettingsSeeder extends Seeder
             'quotation_validity_days' => ['group' => 'finance', 'value' => '30'],
             'invoice_payment_terms' => ['group' => 'finance', 'value' => 'Payment due within 14 days of invoice issuance.'],
             'bank_accounts' => ['group' => 'finance', 'value' => [], 'type' => 'json'],
-            'meta_title' => ['group' => 'seo', 'value' => 'YUM IT Solutions Ltd — Engineering Technology. Empowering Businesses.'],
+            'meta_title' => ['group' => 'seo', 'value' => 'YUM IT SOLUTIONS LIMITED — Smart Solutions, Bold Innovations'],
             'meta_description' => ['group' => 'seo', 'value' => 'We design, engineer and support technology solutions that help businesses streamline operations, protect their digital assets and grow with confidence.'],
         ]);
     }

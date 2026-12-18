@@ -18,12 +18,12 @@ defineProps<{
             <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
                 <Link
                     href="/portfolio"
-                    class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 mb-6"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-400 hover:text-orange-300 mb-6"
                 >
                     <ArrowLeft class="h-3.5 w-3.5" />
                     Back to Portfolio
                 </Link>
-                <div class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-2">
+                <div class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-2">
                     {{ project.category }}
                 </div>
                 <h1 class="text-3xl sm:text-5xl font-bold tracking-tight">
@@ -49,7 +49,7 @@ defineProps<{
                             {{ project.challenge }}
                         </p>
                     </div>
-                    <div v-if="project.solution" class="rounded-xl border border-emerald-200 bg-emerald-50/40 p-6">
+                    <div v-if="project.solution" class="rounded-xl border border-orange-200 bg-orange-50/40 p-6">
                         <h2 class="text-lg font-bold text-slate-900 mb-3">Solution Implemented</h2>
                         <p class="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
                             {{ project.solution }}
@@ -78,7 +78,7 @@ defineProps<{
                         :href="project.project_url"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700 hover:underline"
+                        class="inline-flex items-center gap-2 text-sm font-semibold text-orange-700 hover:underline"
                     >
                         Visit Live Project
                         <ExternalLink class="h-4 w-4" />
@@ -88,7 +88,7 @@ defineProps<{
                         class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                     >
                         Discuss a Similar Project
-                        <ArrowRight class="h-4 w-4 text-emerald-400" />
+                        <ArrowRight class="h-4 w-4 text-orange-400" />
                     </Link>
                 </div>
             </div>

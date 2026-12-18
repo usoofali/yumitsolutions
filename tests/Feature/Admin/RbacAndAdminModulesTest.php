@@ -82,3 +82,12 @@ it('allows admin to update lead status', function (): void {
     expect($lead->fresh()->status)->toBe('contacted');
     expect($lead->fresh()->priority)->toBe('high');
 });
+
+it('downloads the redesigned official company letterhead pdf', function (): void {
+    $admin = User::query()->where('email', 'admin@yumitsolutions.com')->firstOrFail();
+
+    $this->actingAs($admin)
+        ->get('/admin/settings/letterhead')
+        ->assertOk()
+        ->assertHeader('Content-Type', 'application/pdf');
+});

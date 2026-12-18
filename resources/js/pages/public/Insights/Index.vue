@@ -35,7 +35,7 @@ const applyFilters = (category = props.filters.category) => {
     >
         <section class="bg-slate-950 text-white py-16">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                <p class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-3">
                     Insights &amp; Resources
                 </p>
                 <h1 class="text-4xl font-bold tracking-tight">
@@ -85,7 +85,7 @@ const applyFilters = (category = props.filters.category) => {
                             v-model="search"
                             type="search"
                             placeholder="Search insights..."
-                            class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none"
+                            class="w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 focus:border-orange-500 focus:outline-none"
                         />
                     </form>
                 </div>
@@ -98,7 +98,7 @@ const applyFilters = (category = props.filters.category) => {
                         class="rounded-xl border border-slate-200 bg-white p-6 hover:shadow-md transition-shadow flex flex-col justify-between"
                     >
                         <div>
-                            <div class="text-xs font-semibold text-emerald-700">{{ post.category }}</div>
+                            <div class="text-xs font-semibold text-orange-700">{{ post.category }}</div>
                             <h2 class="mt-2 text-lg font-bold text-slate-900">{{ post.title }}</h2>
                             <p class="mt-2 text-sm text-slate-600 line-clamp-3">{{ post.excerpt }}</p>
                         </div>

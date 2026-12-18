@@ -324,6 +324,9 @@ Route::prefix('admin')
         Route::post('/settings', [AdminSettingsController::class, 'update'])
             ->middleware('permission:settings.update')
             ->name('settings.update');
+        Route::get('/settings/letterhead', [AdminSettingsController::class, 'letterheadPdf'])
+            ->middleware('permission:settings.view')
+            ->name('settings.letterhead');
 
         // Activity & Audit Logs
         Route::get('/audit-logs', ActivityLogController::class)

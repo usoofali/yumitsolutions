@@ -1,5 +1,6 @@
 export interface CompanyProfile {
     company_name: string;
+    rc_number?: string;
     tagline: string;
     email: string;
     phone: string;

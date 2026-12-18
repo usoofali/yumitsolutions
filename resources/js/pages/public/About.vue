@@ -39,7 +39,7 @@ const values = [
     >
         <section class="bg-slate-950 text-white py-16 lg:py-24">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                <p class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-3">
                     About {{ company?.company_name ?? 'YUM IT Solutions Ltd' }}
                 </p>
                 <h1 class="text-4xl sm:text-5xl font-bold tracking-tight max-w-3xl">
@@ -77,7 +77,7 @@ const values = [
                         :key="v.title"
                         class="rounded-xl border border-slate-200 bg-white p-6"
                     >
-                        <component :is="v.icon" class="h-6 w-6 text-emerald-600 mb-4" />
+                        <component :is="v.icon" class="h-6 w-6 text-orange-600 mb-4" />
                         <h3 class="font-semibold text-slate-900">{{ v.title }}</h3>
                         <p class="mt-2 text-sm text-slate-600 leading-relaxed">{{ v.description }}</p>
                     </div>
@@ -91,15 +91,15 @@ const values = [
                     <h2 class="text-3xl font-bold text-slate-900">Our Commitment to Clients</h2>
                     <ul class="mt-5 space-y-3 text-slate-600">
                         <li class="flex items-start gap-2.5">
-                            <CheckCircle2 class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                            <CheckCircle2 class="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
                             <span>Clear scope, transparent quotations, and accountable project delivery.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <CheckCircle2 class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                            <CheckCircle2 class="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
                             <span>Strict confidentiality for client data, source code, and business records.</span>
                         </li>
                         <li class="flex items-start gap-2.5">
-                            <CheckCircle2 class="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                            <CheckCircle2 class="h-5 w-5 text-orange-600 shrink-0 mt-0.5" />
                             <span>Ongoing maintenance and technical support so your systems never stagnate.</span>
                         </li>
                     </ul>
@@ -109,7 +109,7 @@ const values = [
                     class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
                     Partner With Us
-                    <ArrowRight class="h-4 w-4 text-emerald-400" />
+                    <ArrowRight class="h-4 w-4 text-orange-400" />
                 </Link>
             </div>
         </section>

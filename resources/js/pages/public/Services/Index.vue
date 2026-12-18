@@ -16,7 +16,7 @@ defineProps<{
     >
         <section class="bg-slate-950 text-white py-16 lg:py-20">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                <p class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-3">
                     Service Catalog
                 </p>
                 <h1 class="text-4xl sm:text-5xl font-bold tracking-tight max-w-3xl">
@@ -49,7 +49,7 @@ defineProps<{
                             <div>
                                 <div class="flex items-center justify-between gap-2">
                                     <h3 class="text-lg font-semibold text-slate-900">{{ service.name }}</h3>
-                                    <span class="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 capitalize">
+                                    <span class="shrink-0 rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-medium text-orange-800 capitalize">
                                         {{ service.pricing_method }}
                                     </span>
                                 </div>
@@ -64,7 +64,7 @@ defineProps<{
                                 </span>
                                 <Link
                                     :href="`/services/${service.slug}`"
-                                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800"
+                                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-700 hover:text-orange-800"
                                 >
                                     View Details
                                     <ArrowRight class="h-4 w-4" />

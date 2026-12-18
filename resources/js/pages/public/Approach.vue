@@ -56,7 +56,7 @@ const phases = [
     >
         <section class="bg-slate-950 text-white py-16 lg:py-24">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                <p class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-3">
                     Delivery Methodology
                 </p>
                 <h1 class="text-4xl sm:text-5xl font-bold tracking-tight max-w-3xl">
@@ -76,7 +76,7 @@ const phases = [
                     class="rounded-xl border border-slate-200 bg-slate-50/70 p-6 sm:p-8 flex flex-col md:flex-row gap-6"
                 >
                     <div class="shrink-0">
-                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-emerald-400 font-bold text-lg">
+                        <span class="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-900 text-orange-400 font-bold text-lg">
                             {{ phase.number }}
                         </span>
                     </div>
@@ -89,7 +89,7 @@ const phases = [
                                 :key="d"
                                 class="inline-flex items-center gap-1.5 rounded-full bg-white border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700"
                             >
-                                <CheckCircle2 class="h-3.5 w-3.5 text-emerald-600" />
+                                <CheckCircle2 class="h-3.5 w-3.5 text-orange-600" />
                                 {{ d }}
                             </span>
                         </div>
@@ -102,7 +102,7 @@ const phases = [
                         class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-6 py-3.5 text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                     >
                         Start Your Project With Us
-                        <ArrowRight class="h-4 w-4 text-emerald-400" />
+                        <ArrowRight class="h-4 w-4 text-orange-400" />
                     </Link>
                 </div>
             </div>

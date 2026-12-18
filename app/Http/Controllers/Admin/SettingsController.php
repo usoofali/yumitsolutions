@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Domain\Auth\AuditLogger;
 use App\Domain\Settings\CompanySettingsService;
 use App\Http\Controllers\Controller;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,6 +25,7 @@ class SettingsController extends Controller
     {
         $validated = $request->validate([
             'company_name' => ['required', 'string', 'max:150'],
+            'rc_number' => ['nullable', 'string', 'max:50'],
             'tagline' => ['required', 'string', 'max:250'],
             'email' => ['required', 'email', 'max:150'],
             'phone' => ['required', 'string', 'max:50'],
@@ -42,6 +45,7 @@ class SettingsController extends Controller
 
         $items = [
             'company_name' => ['group' => 'general', 'value' => $validated['company_name']],
+            'rc_number' => ['group' => 'general', 'value' => $validated['rc_number'] ?? ''],
             'tagline' => ['group' => 'general', 'value' => $validated['tagline']],
             'email' => ['group' => 'contact', 'value' => $validated['email']],
             'phone' => ['group' => 'contact', 'value' => $validated['phone']],
@@ -70,5 +74,17 @@ class SettingsController extends Controller
         AuditLogger::log('settings.updated', null, ['keys' => array_keys($items)]);
 
         return back()->with('success', 'Company settings saved.');
+    }
+
+    public function letterheadPdf(Request $request, CompanySettingsService $settingsService): HttpResponse
+    {
+        $pdf = Pdf::loadView('pdf.letterhead', [
+            'company' => $settingsService->all(),
+            'ourRef' => $request->string('our_ref')->toString(),
+            'yourRef' => $request->string('your_ref')->toString(),
+            'letterDate' => $request->string('date')->toString(),
+        ]);
+
+        return $pdf->download('YUM-Official-Letterhead.pdf');
     }
 }

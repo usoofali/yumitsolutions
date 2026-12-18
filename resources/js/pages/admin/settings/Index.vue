@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
+import { Download } from '@lucide/vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -14,6 +15,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 const form = useForm({
     company_name: String(props.settings.company_name ?? ''),
+    rc_number: String(props.settings.rc_number ?? ''),
     tagline: String(props.settings.tagline ?? ''),
     email: String(props.settings.email ?? ''),
     phone: String(props.settings.phone ?? ''),
@@ -40,9 +42,18 @@ const submit = () => {
         <Head title="Company Settings" />
 
         <div class="p-6 max-w-4xl space-y-6">
-            <div>
-                <h1 class="text-2xl font-bold tracking-tight">Company &amp; System Settings</h1>
-                <p class="text-sm text-muted-foreground">Configure corporate identity, financial defaults, and SEO metadata.</p>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold tracking-tight">Company &amp; System Settings</h1>
+                    <p class="text-sm text-muted-foreground">Configure corporate identity, CAC RC number, financial defaults, and SEO metadata.</p>
+                </div>
+                <a
+                    href="/admin/settings/letterhead"
+                    class="inline-flex items-center gap-2 rounded-md border px-4 py-2 text-xs font-medium hover:bg-muted"
+                >
+                    <Download class="h-4 w-4 text-orange-500" />
+                    Download Official Letterhead PDF
+                </a>
             </div>
 
             <form class="space-y-6 rounded-xl border bg-card p-6" @submit.prevent="submit">
@@ -50,6 +61,10 @@ const submit = () => {
                     <div>
                         <label class="block text-xs font-medium mb-1">Company Name</label>
                         <input v-model="form.company_name" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">CAC RC Number</label>
+                        <input v-model="form.rc_number" type="text" placeholder="8042677" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                     </div>
                     <div>
                         <label class="block text-xs font-medium mb-1">Tagline</label>

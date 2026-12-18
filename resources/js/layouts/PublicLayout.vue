@@ -29,17 +29,22 @@ const mobileMenuOpen = ref(false);
 
 const company = computed(
     () => (page.props.company as CompanyProfile | undefined) ?? {
-        company_name: 'YUM IT Solutions Ltd',
-        tagline: 'Engineering Technology. Empowering Businesses.',
-        email: 'info@yumitsolutions.com',
-        phone: '+234 800 000 0000',
-        whatsapp_number: '+2348000000000',
-        address: 'Lagos, Nigeria',
+        company_name: 'YUM IT SOLUTIONS LIMITED',
+        rc_number: '8042677',
+        tagline: 'Smart Solutions, Bold Innovations',
+        email: 'yumitsolutions@gmail.com',
+        phone: '+234 816 776 8410',
+        whatsapp_number: '+2348167768410',
+        address: 'No. 10 Dan Sarki Plaza, Opp. Mallam Yahaya Gusau, Federal Secretariat, Gusau, Zamfara State.',
         website_url: 'https://yumitsolutions.com',
-        logo_path: null,
-        meta_title: 'YUM IT Solutions Ltd',
+        logo_path: 'branding/yum-logo.png',
+        meta_title: 'YUM IT SOLUTIONS LIMITED',
         meta_description: '',
     },
+);
+
+const logoSrc = computed(() =>
+    company.value.logo_path ? `/storage/${company.value.logo_path}` : '/images/yum-logo.png',
 );
 
 const pageTitle = computed(() =>
@@ -86,12 +91,15 @@ const isActive = (href: string) => {
         </Head>
 
         <!-- Top Utility Bar -->
-        <div class="bg-slate-950 text-slate-300 text-xs border-b border-slate-800/80">
+        <div class="bg-slate-950 text-slate-300 text-xs border-b border-orange-500/30">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-4">
-                    <span class="inline-flex items-center gap-1.5 text-emerald-400 font-medium">
+                    <span class="inline-flex items-center gap-1.5 text-orange-400 font-medium">
                         <ShieldCheck class="h-3.5 w-3.5" />
                         {{ company.tagline }}
+                    </span>
+                    <span v-if="company.rc_number" class="hidden md:inline text-slate-400">
+                        RC: {{ company.rc_number }}
                     </span>
                 </div>
                 <div class="flex items-center gap-4">
@@ -99,14 +107,14 @@ const isActive = (href: string) => {
                         :href="`mailto:${company.email}`"
                         class="inline-flex items-center gap-1.5 hover:text-white transition-colors"
                     >
-                        <Mail class="h-3.5 w-3.5 text-emerald-400" />
+                        <Mail class="h-3.5 w-3.5 text-orange-400" />
                         {{ company.email }}
                     </a>
                     <a
                         :href="`tel:${company.phone}`"
                         class="hidden sm:inline-flex items-center gap-1.5 hover:text-white transition-colors"
                     >
-                        <Phone class="h-3.5 w-3.5 text-emerald-400" />
+                        <Phone class="h-3.5 w-3.5 text-orange-400" />
                         {{ company.phone }}
                     </a>
                 </div>
@@ -119,23 +127,16 @@ const isActive = (href: string) => {
                 <div class="flex h-16 items-center justify-between">
                     <Link href="/" class="flex items-center gap-3">
                         <img
-                            v-if="company.logo_path"
-                            :src="`/storage/${company.logo_path}`"
+                            :src="logoSrc"
                             :alt="company.company_name"
-                            class="h-9 w-auto object-contain"
+                            class="h-11 w-auto object-contain"
                         />
-                        <div
-                            v-else
-                            class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-emerald-400 font-bold text-sm tracking-wider"
-                        >
-                            YUM
-                        </div>
                         <div class="leading-tight">
                             <span class="block text-base font-bold tracking-tight text-slate-900">
                                 {{ company.company_name }}
                             </span>
-                            <span class="hidden sm:block text-[11px] font-medium text-slate-500">
-                                Technology &amp; Software Engineering
+                            <span class="hidden sm:block text-[11px] font-medium text-orange-600">
+                                {{ company.tagline }}
                             </span>
                         </div>
                     </Link>
@@ -148,7 +149,7 @@ const isActive = (href: string) => {
                             class="px-3 py-2 text-sm font-medium rounded-md transition-colors"
                             :class="
                                 isActive(link.href)
-                                    ? 'text-emerald-700 bg-emerald-50'
+                                    ? 'text-orange-600 bg-orange-50'
                                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                             "
                         >
@@ -168,7 +169,7 @@ const isActive = (href: string) => {
                             class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition-colors"
                         >
                             Request Consultation
-                            <ArrowRight class="h-4 w-4 text-emerald-400" />
+                            <ArrowRight class="h-4 w-4 text-orange-400" />
                         </Link>
                     </div>
 
@@ -232,13 +233,18 @@ const isActive = (href: string) => {
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
                     <div class="space-y-4">
-                        <div class="flex items-center gap-2.5">
-                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-bold text-sm">
-                                YUM
+                        <div class="flex items-center gap-3">
+                            <div class="rounded-lg bg-white p-1">
+                                <img :src="logoSrc" :alt="company.company_name" class="h-10 w-auto object-contain" />
                             </div>
-                            <span class="text-base font-bold text-white">
-                                {{ company.company_name }}
-                            </span>
+                            <div>
+                                <span class="block text-base font-bold text-white">
+                                    {{ company.company_name }}
+                                </span>
+                                <span v-if="company.rc_number" class="text-xs text-orange-400 font-medium">
+                                    RC: {{ company.rc_number }}
+                                </span>
+                            </div>
                         </div>
                         <p class="text-sm text-slate-400 leading-relaxed">
                             {{ company.tagline }} We partner with businesses to architect, build, secure, and maintain mission-critical technology systems.
@@ -247,7 +253,7 @@ const isActive = (href: string) => {
                             :href="whatsappHref"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="inline-flex items-center gap-2 rounded-lg bg-emerald-600/15 border border-emerald-500/30 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-600/25 transition-colors"
+                            class="inline-flex items-center gap-2 rounded-lg bg-orange-500/15 border border-orange-500/40 px-3.5 py-2 text-xs font-semibold text-orange-300 hover:bg-orange-500/25 transition-colors"
                         >
                             <MessageCircle class="h-4 w-4" />
                             Chat on WhatsApp
@@ -286,17 +292,17 @@ const isActive = (href: string) => {
                         </h3>
                         <ul class="space-y-3 text-sm text-slate-400">
                             <li class="flex items-start gap-2.5">
-                                <MapPin class="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
+                                <MapPin class="h-4 w-4 text-orange-400 shrink-0 mt-0.5" />
                                 <span>{{ company.address }}</span>
                             </li>
                             <li class="flex items-center gap-2.5">
-                                <Phone class="h-4 w-4 text-emerald-400 shrink-0" />
+                                <Phone class="h-4 w-4 text-orange-400 shrink-0" />
                                 <a :href="`tel:${company.phone}`" class="hover:text-white transition-colors">
                                     {{ company.phone }}
                                 </a>
                             </li>
                             <li class="flex items-center gap-2.5">
-                                <Mail class="h-4 w-4 text-emerald-400 shrink-0" />
+                                <Mail class="h-4 w-4 text-orange-400 shrink-0" />
                                 <a :href="`mailto:${company.email}`" class="hover:text-white transition-colors">
                                     {{ company.email }}
                                 </a>

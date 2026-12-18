@@ -22,7 +22,7 @@ const filterByCategory = (category: string) => {
     >
         <section class="bg-slate-950 text-white py-16">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                <p class="text-xs font-semibold uppercase tracking-widest text-emerald-400 mb-3">
+                <p class="text-xs font-semibold uppercase tracking-widest text-orange-400 mb-3">
                     Solutions &amp; Portfolio
                 </p>
                 <h1 class="text-4xl font-bold tracking-tight">
@@ -70,11 +70,11 @@ const filterByCategory = (category: string) => {
                         v-for="project in projects"
                         :key="project.id"
                         :href="`/portfolio/${project.slug}`"
-                        class="group rounded-xl border border-slate-200 bg-white p-6 hover:border-emerald-500/60 hover:shadow-md transition-all flex flex-col justify-between"
+                        class="group rounded-xl border border-slate-200 bg-white p-6 hover:border-orange-500/60 hover:shadow-md transition-all flex flex-col justify-between"
                     >
                         <div>
-                            <div class="text-xs font-semibold text-emerald-700">{{ project.category }}</div>
-                            <h2 class="mt-2 text-lg font-bold text-slate-900 group-hover:text-emerald-700 transition-colors">
+                            <div class="text-xs font-semibold text-orange-700">{{ project.category }}</div>
+                            <h2 class="mt-2 text-lg font-bold text-slate-900 group-hover:text-orange-700 transition-colors">
                                 {{ project.title }}
                             </h2>
                             <p class="mt-2 text-sm text-slate-600 line-clamp-3">
@@ -92,7 +92,7 @@ const filterByCategory = (category: string) => {
                         </div>
                         <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                             <span>{{ project.client_name }}</span>
-                            <span class="inline-flex items-center gap-1 font-semibold text-emerald-700">
+                            <span class="inline-flex items-center gap-1 font-semibold text-orange-700">
                                 Case Study <ArrowRight class="h-3.5 w-3.5" />
                             </span>
                         </div>

@@ -4,22 +4,19 @@
     <meta charset="UTF-8">
     <title>{{ $quotation->quotation_number }}</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1e293b; }
-        .header { display: flex; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
-        .title { font-size: 20px; font-weight: bold; color: #0f172a; }
-        .meta { margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
-        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
-        th { background: #f1f5f9; font-size: 11px; text-transform: uppercase; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1E293B; }
+        .meta { margin-bottom: 18px; line-height: 1.6; }
+        table.items { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        table.items th, table.items td { border: 1px solid #CBD5E1; padding: 8px; text-align: left; }
+        table.items th { background: #0F172A; color: #FFFFFF; font-size: 10px; text-transform: uppercase; }
         .right { text-align: right; }
-        .totals { width: 45%; margin-left: auto; margin-top: 16px; }
+        .totals { width: 45%; margin-left: auto; margin-top: 16px; border-collapse: collapse; }
+        .totals td, .totals th { border: 1px solid #CBD5E1; padding: 7px 8px; }
+        .totals th { background: #FFF7ED; color: #0F172A; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="title">{{ $company['company_name'] }} — QUOTATION</div>
-        <div>{{ $company['email'] }} | {{ $company['phone'] }} | {{ $company['address'] }}</div>
-    </div>
+    @include('pdf._letterhead', ['company' => $company, 'documentType' => 'Quotation'])
 
     <div class="meta">
         <strong>Quotation #:</strong> {{ $quotation->quotation_number }}<br>
@@ -33,7 +30,7 @@
         @endif
     </div>
 
-    <table>
+    <table class="items">
         <thead>
             <tr>
                 <th>Description</th>

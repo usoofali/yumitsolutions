@@ -18,14 +18,15 @@ class CompanySettingsService
     public function defaults(): array
     {
         return [
-            'company_name' => 'YUM IT Solutions Ltd',
-            'tagline' => 'Engineering Technology. Empowering Businesses.',
-            'email' => 'info@yumitsolutions.com',
-            'phone' => '+234 800 000 0000',
-            'whatsapp_number' => '+2348000000000',
-            'address' => 'Lagos, Nigeria',
+            'company_name' => 'YUM IT SOLUTIONS LIMITED',
+            'rc_number' => '8042677',
+            'tagline' => 'Smart Solutions, Bold Innovations',
+            'email' => 'yumitsolutions@gmail.com',
+            'phone' => '+234 816 776 8410',
+            'whatsapp_number' => '+2348167768410',
+            'address' => 'No. 10 Dan Sarki Plaza, Opp. Mallam Yahaya Gusau, Federal Secretariat, Gusau, Zamfara State.',
             'website_url' => 'https://yumitsolutions.com',
-            'logo_path' => null,
+            'logo_path' => 'branding/yum-logo.png',
             'default_currency' => 'NGN',
             'supported_currencies' => ['NGN', 'USD'],
             'default_tax_rate' => '7.50',
@@ -34,7 +35,7 @@ class CompanySettingsService
             'quotation_validity_days' => '30',
             'invoice_payment_terms' => 'Payment due within 14 days of invoice issuance.',
             'bank_accounts' => [],
-            'meta_title' => 'YUM IT Solutions Ltd — Engineering Technology. Empowering Businesses.',
+            'meta_title' => 'YUM IT SOLUTIONS LIMITED — Smart Solutions, Bold Innovations',
             'meta_description' => 'We design, engineer and support technology solutions that help businesses streamline operations, protect their digital assets and grow with confidence.',
         ];
     }
@@ -120,6 +121,7 @@ class CompanySettingsService
 
         return [
             'company_name' => $all['company_name'],
+            'rc_number' => $all['rc_number'],
             'tagline' => $all['tagline'],
             'email' => $all['email'],
             'phone' => $all['phone'],

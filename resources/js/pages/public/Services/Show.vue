@@ -19,7 +19,7 @@ defineProps<{
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <Link
                     href="/services"
-                    class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 hover:text-emerald-300 mb-6"
+                    class="inline-flex items-center gap-1.5 text-xs font-medium text-orange-400 hover:text-orange-300 mb-6"
                 >
                     <ArrowLeft class="h-3.5 w-3.5" />
                     Back to All Services
@@ -35,7 +35,7 @@ defineProps<{
                 </p>
                 <div class="mt-6 flex flex-wrap gap-4 text-xs text-slate-300">
                     <span class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3.5 py-1.5 capitalize">
-                        <Tag class="h-3.5 w-3.5 text-emerald-400" />
+                        <Tag class="h-3.5 w-3.5 text-orange-400" />
                         Pricing: {{ service.pricing_method }}
                         <template v-if="service.default_price">
                             ({{ service.currency }} {{ Number(service.default_price).toLocaleString() }})
@@ -45,7 +45,7 @@ defineProps<{
                         v-if="service.estimated_duration"
                         class="inline-flex items-center gap-1.5 rounded-full bg-slate-900 border border-slate-800 px-3.5 py-1.5"
                     >
-                        <Clock class="h-3.5 w-3.5 text-emerald-400" />
+                        <Clock class="h-3.5 w-3.5 text-orange-400" />
                         {{ service.estimated_duration }}
                     </span>
                 </div>
@@ -72,11 +72,11 @@ defineProps<{
                         </ul>
                     </div>
 
-                    <div v-if="service.benefits?.length" class="rounded-xl border border-emerald-200 bg-emerald-50/50 p-6">
+                    <div v-if="service.benefits?.length" class="rounded-xl border border-orange-200 bg-orange-50/50 p-6">
                         <h2 class="text-lg font-bold text-slate-900 mb-4">Key Benefits to Your Business</h2>
                         <ul class="space-y-2.5 text-sm text-slate-700">
                             <li v-for="item in service.benefits" :key="item" class="flex items-start gap-2.5">
-                                <CheckCircle2 class="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                                <CheckCircle2 class="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
                                 <span>{{ item }}</span>
                             </li>
                         </ul>
@@ -90,7 +90,7 @@ defineProps<{
                                 :key="item"
                                 class="rounded-lg border border-slate-200 p-3.5 text-sm text-slate-700 flex items-start gap-2"
                             >
-                                <CheckCircle2 class="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                                <CheckCircle2 class="h-4 w-4 text-orange-600 shrink-0 mt-0.5" />
                                 <span>{{ item }}</span>
                             </li>
                         </ul>
@@ -105,7 +105,7 @@ defineProps<{
                         </p>
                         <Link
                             :href="`/contact?type=service&service=${service.id}`"
-                            class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-emerald-400 transition-colors"
+                            class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-orange-500 px-5 py-3 text-sm font-semibold text-slate-950 hover:bg-orange-400 transition-colors"
                         >
                             Enquire About This Service
                             <ArrowRight class="h-4 w-4" />
@@ -121,9 +121,9 @@ defineProps<{
                                 v-for="p in relatedPortfolio"
                                 :key="p.id"
                                 :href="`/portfolio/${p.slug}`"
-                                class="block rounded-lg border border-slate-200 bg-white p-4 hover:border-emerald-500 transition-colors"
+                                class="block rounded-lg border border-slate-200 bg-white p-4 hover:border-orange-500 transition-colors"
                             >
-                                <div class="text-xs font-semibold text-emerald-700">{{ p.category }}</div>
+                                <div class="text-xs font-semibold text-orange-700">{{ p.category }}</div>
                                 <div class="mt-1 font-semibold text-sm text-slate-900">{{ p.title }}</div>
                             </Link>
                         </div>

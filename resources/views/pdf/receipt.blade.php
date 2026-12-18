@@ -4,22 +4,17 @@
     <meta charset="UTF-8">
     <title>{{ $payment->payment_reference }} Receipt</title>
     <style>
-        body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1e293b; }
-        .header { border-bottom: 2px solid #0f172a; padding-bottom: 12px; margin-bottom: 20px; }
-        .title { font-size: 20px; font-weight: bold; }
-        table { width: 100%; border-collapse: collapse; margin-top: 14px; }
-        th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
-        th { background: #f1f5f9; }
+        body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #1E293B; }
+        table.items { width: 100%; border-collapse: collapse; margin-top: 14px; }
+        table.items th, table.items td { border: 1px solid #CBD5E1; padding: 8px; text-align: left; }
+        table.items th { background: #0F172A; color: #FFFFFF; font-size: 10px; text-transform: uppercase; }
         .right { text-align: right; }
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="title">{{ $company['company_name'] }} — PAYMENT RECEIPT</div>
-        <div>{{ $company['email'] }} | {{ $company['phone'] }}</div>
-    </div>
+    @include('pdf._letterhead', ['company' => $company, 'documentType' => 'Payment Receipt'])
 
-    <p>
+    <p style="line-height: 1.6;">
         <strong>Receipt Reference:</strong> {{ $payment->payment_reference }}<br>
         <strong>Payment Date:</strong> {{ $payment->payment_date->format('d M Y') }}<br>
         <strong>Received From:</strong> {{ $payment->client->name }} ({{ $payment->client->client_code }})<br>
@@ -32,7 +27,7 @@
 
     @if($payment->allocations->isNotEmpty())
         <h3>Invoice Allocations</h3>
-        <table>
+        <table class="items">
             <thead>
                 <tr>
                     <th>Invoice Number</th>
