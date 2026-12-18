@@ -27,7 +27,6 @@
                     @if($invoice->due_date)
                         <tr><td class="label">Due Date</td><td class="val">{{ $invoice->due_date->format('d M Y') }}</td></tr>
                     @endif
-                    <tr><td class="label">Status</td><td class="val"><span class="status-pill">{{ strtoupper(str_replace('_', ' ', $invoice->status)) }}</span></td></tr>
                 </table>
             </td>
         </tr>

@@ -103,7 +103,6 @@ const submit = () => {
                             <th class="px-4 py-3">Quotation # / Date</th>
                             <th class="px-4 py-3">Client</th>
                             <th class="px-4 py-3">Total</th>
-                            <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3 text-right">Action</th>
                         </tr>
                     </thead>
@@ -115,7 +114,6 @@ const submit = () => {
                             </td>
                             <td class="px-4 py-3">{{ q.client?.name }}</td>
                             <td class="px-4 py-3 font-mono text-xs">{{ q.currency }} {{ Number(q.grand_total).toLocaleString() }}</td>
-                            <td class="px-4 py-3 capitalize">{{ q.status }}</td>
                             <td class="px-4 py-3 text-right">
                                 <Link :href="`/admin/quotations/${q.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
                                     Open
@@ -123,7 +121,7 @@ const submit = () => {
                             </td>
                         </tr>
                         <tr v-if="!quotations.data.length">
-                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No quotations created yet.</td>
+                            <td colspan="4" class="px-4 py-8 text-center text-muted-foreground">No quotations created yet.</td>
                         </tr>
                     </tbody>
                 </table>

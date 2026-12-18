@@ -25,7 +25,7 @@
                     </div>
                     @if(!empty($company['rc_number']))
                         <div style="font-size: 9px; color: #cbd5e1; margin-top: 3px;">
-                            CAC Registration: <strong style="color: #ffffff;">RC {{ $company['rc_number'] }}</strong>
+                            RC: <strong style="color: #ffffff;"> {{ $company['rc_number'] }}</strong>
                         </div>
                     @endif
                 </td>

@@ -27,7 +27,6 @@
                     @if($quotation->valid_until)
                         <tr><td class="label">Valid Until</td><td class="val">{{ $quotation->valid_until->format('d M Y') }}</td></tr>
                     @endif
-                    <tr><td class="label">Status</td><td class="val"><span class="status-pill">{{ strtoupper($quotation->status) }}</span></td></tr>
                 </table>
             </td>
         </tr>
