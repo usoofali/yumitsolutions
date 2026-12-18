@@ -1,0 +1,310 @@
+<script setup lang="ts">
+import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Download, FileText, FolderKanban, MessageSquarePlus } from '@lucide/vue';
+import { ref } from 'vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import type { BreadcrumbItem } from '@/types';
+
+const props = defineProps<{
+    client: {
+        id: number;
+        client_code: string;
+        type: string;
+        name: string;
+        contact_person: string | null;
+        email: string | null;
+        phone: string | null;
+        whatsapp_number: string | null;
+        address: string | null;
+        country: string;
+        state: string | null;
+        business_category: string | null;
+        tax_id: string | null;
+        registered_at: string | null;
+        status: string;
+        internal_notes: string | null;
+        projects: Array<{
+            id: number;
+            project_code: string;
+            title: string;
+            status: string;
+            progress_percentage: number;
+            contract_amount: string | null;
+            currency: string;
+        }>;
+        communications: Array<{
+            id: number;
+            channel: string;
+            subject: string;
+            summary: string;
+            communicated_at: string;
+            user?: { id: number; name: string } | null;
+        }>;
+        documents: Array<{
+            id: number;
+            title: string;
+            category: string;
+            original_name: string;
+            created_at: string;
+        }>;
+    };
+    summary: {
+        total_projects: number;
+        total_business_value: string;
+        outstanding_balance: string;
+    };
+}>();
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/admin' },
+    { title: 'Clients', href: '/admin/clients' },
+    { title: props.client.client_code, href: `/admin/clients/${props.client.id}` },
+];
+
+const tabs = ['overview', 'projects', 'quotations', 'invoices', 'payments', 'services', 'communication'] as const;
+const activeTab = ref<(typeof tabs)[number]>('overview');
+
+const commForm = useForm({
+    channel: 'call',
+    subject: '',
+    summary: '',
+});
+
+const docForm = useForm({
+    documentable_type: 'client',
+    documentable_id: props.client.id,
+    category: 'agreement',
+    title: '',
+    file: null as File | null,
+    is_confidential: true,
+});
+
+const logCommunication = () => {
+    commForm.post(`/admin/clients/${props.client.id}/communications`, {
+        preserveScroll: true,
+        onSuccess: () => commForm.reset('subject', 'summary'),
+    });
+};
+
+const uploadDocument = () => {
+    docForm.post('/admin/documents', {
+        forceFormData: true,
+        preserveScroll: true,
+        onSuccess: () => docForm.reset('title', 'file'),
+    });
+};
+</script>
+
+<template>
+    <AppLayout :breadcrumbs="breadcrumbs">
+        <Head :title="`${client.client_code} — ${client.name}`" />
+
+        <div class="p-6 space-y-6">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                    <div class="font-mono text-xs font-semibold text-emerald-600">{{ client.client_code }}</div>
+                    <h1 class="text-2xl font-bold tracking-tight">{{ client.name }}</h1>
+                    <p class="text-sm text-muted-foreground capitalize">
+                        {{ client.type }} &bull; {{ client.status }}
+                        <span v-if="client.business_category">&bull; {{ client.business_category }}</span>
+                    </p>
+                </div>
+                <div class="flex gap-4 text-sm">
+                    <div class="rounded-lg border bg-card px-4 py-2">
+                        <div class="text-xs text-muted-foreground">Projects</div>
+                        <div class="font-bold">{{ summary.total_projects }}</div>
+                    </div>
+                    <div class="rounded-lg border bg-card px-4 py-2">
+                        <div class="text-xs text-muted-foreground">Contract Value</div>
+                        <div class="font-bold">NGN {{ Number(summary.total_business_value).toLocaleString() }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7-Tab Navigation -->
+            <div class="flex flex-wrap gap-1 border-b pb-2">
+                <button
+                    v-for="tab in tabs"
+                    :key="tab"
+                    type="button"
+                    class="rounded-md px-3 py-1.5 text-xs font-semibold capitalize transition-colors"
+                    :class="activeTab === tab ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted'"
+                    @click="activeTab = tab"
+                >
+                    {{ tab }}
+                </button>
+            </div>
+
+            <!-- Overview Tab -->
+            <div v-if="activeTab === 'overview'" class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7 rounded-xl border bg-card p-6 space-y-4">
+                    <h2 class="font-semibold">Client Information</h2>
+                    <dl class="grid sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <dt class="text-xs text-muted-foreground">Contact Person</dt>
+                            <dd class="font-medium">{{ client.contact_person || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-muted-foreground">Email</dt>
+                            <dd class="font-medium">{{ client.email || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-muted-foreground">Phone</dt>
+                            <dd class="font-medium">{{ client.phone || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-muted-foreground">WhatsApp</dt>
+                            <dd class="font-medium">{{ client.whatsapp_number || '—' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-muted-foreground">Location</dt>
+                            <dd class="font-medium">{{ [client.state, client.country].filter(Boolean).join(', ') }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-xs text-muted-foreground">Tax ID</dt>
+                            <dd class="font-medium">{{ client.tax_id || '—' }}</dd>
+                        </div>
+                        <div class="sm:col-span-2">
+                            <dt class="text-xs text-muted-foreground">Address</dt>
+                            <dd class="font-medium">{{ client.address || '—' }}</dd>
+                        </div>
+                        <div v-if="client.internal_notes" class="sm:col-span-2">
+                            <dt class="text-xs text-muted-foreground">Internal Notes</dt>
+                            <dd class="whitespace-pre-line text-muted-foreground">{{ client.internal_notes }}</dd>
+                        </div>
+                    </dl>
+                </div>
+
+                <!-- Documents Card -->
+                <div class="lg:col-span-5 rounded-xl border bg-card p-6 space-y-4">
+                    <h2 class="font-semibold flex items-center gap-2">
+                        <FileText class="h-4 w-4 text-emerald-600" />
+                        Client Documents
+                    </h2>
+                    <form class="space-y-3 border-b pb-4" @submit.prevent="uploadDocument">
+                        <div class="grid grid-cols-2 gap-2">
+                            <input v-model="docForm.title" type="text" required placeholder="Document title" class="rounded-md border bg-background px-2.5 py-1.5 text-xs" />
+                            <select v-model="docForm.category" class="rounded-md border bg-background px-2.5 py-1.5 text-xs">
+                                <option value="agreement">Agreement</option>
+                                <option value="proposal">Proposal</option>
+                                <option value="requirements">Requirements</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input
+                                type="file"
+                                required
+                                class="text-xs flex-1"
+                                @change="(e) => { docForm.file = (e.target as HTMLInputElement).files?.[0] ?? null; }"
+                            />
+                            <button type="submit" :disabled="docForm.processing" class="rounded-md bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground">
+                                Upload
+                            </button>
+                        </div>
+                    </form>
+                    <ul class="space-y-2 text-xs">
+                        <li v-for="doc in client.documents" :key="doc.id" class="flex items-center justify-between rounded-md border p-2.5">
+                            <div>
+                                <div class="font-medium">{{ doc.title }}</div>
+                                <div class="text-muted-foreground capitalize">{{ doc.category }} &bull; {{ doc.original_name }}</div>
+                            </div>
+                            <a :href="`/admin/documents/${doc.id}/download`" class="inline-flex items-center gap-1 text-emerald-600 hover:underline">
+                                <Download class="h-3.5 w-3.5" />
+                                Download
+                            </a>
+                        </li>
+                        <li v-if="!client.documents.length" class="text-muted-foreground">No documents uploaded yet.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Projects Tab -->
+            <div v-if="activeTab === 'projects'" class="rounded-xl border bg-card p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-semibold flex items-center gap-2">
+                        <FolderKanban class="h-4 w-4 text-emerald-600" />
+                        Client Projects
+                    </h2>
+                    <Link href="/admin/projects" class="text-xs font-medium text-emerald-600 hover:underline">
+                        Manage Projects &rarr;
+                    </Link>
+                </div>
+                <div class="divide-y">
+                    <div v-for="p in client.projects" :key="p.id" class="py-3 flex items-center justify-between text-sm">
+                        <div>
+                            <Link :href="`/admin/projects/${p.id}`" class="font-medium hover:underline">
+                                {{ p.project_code }} — {{ p.title }}
+                            </Link>
+                            <div class="text-xs text-muted-foreground capitalize">{{ p.status.replace('_', ' ') }} &bull; {{ p.progress_percentage }}%</div>
+                        </div>
+                        <div class="font-mono text-xs">
+                            {{ p.contract_amount ? `${p.currency} ${Number(p.contract_amount).toLocaleString()}` : '—' }}
+                        </div>
+                    </div>
+                    <div v-if="!client.projects.length" class="py-6 text-center text-sm text-muted-foreground">
+                        No projects linked to this client yet.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3 & 4 Placeholder Tabs -->
+            <div v-if="['quotations', 'invoices', 'payments', 'services'].includes(activeTab)" class="rounded-xl border bg-card p-8 text-center text-sm text-muted-foreground">
+                <span class="capitalize font-semibold text-foreground">{{ activeTab }}</span> records for this client will appear here once Phase 3 (Financial Management) and Phase 4 (Maintenance Contracts) are activated.
+            </div>
+
+            <!-- Communication Tab -->
+            <div v-if="activeTab === 'communication'" class="grid lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-5 rounded-xl border bg-card p-6 space-y-4">
+                    <h2 class="font-semibold flex items-center gap-2">
+                        <MessageSquarePlus class="h-4 w-4 text-emerald-600" />
+                        Log Communication
+                    </h2>
+                    <form class="space-y-3" @submit.prevent="logCommunication">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Channel</label>
+                            <select v-model="commForm.channel" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="call">Telephone Call</option>
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="email">Email</option>
+                                <option value="meeting">Physical Meeting</option>
+                                <option value="consultation">Consultation</option>
+                                <option value="note">Internal Note</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Subject *</label>
+                            <input v-model="commForm.subject" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Summary / Decisions *</label>
+                            <textarea v-model="commForm.summary" rows="4" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <button type="submit" :disabled="commForm.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                            Save Record
+                        </button>
+                    </form>
+                </div>
+
+                <div class="lg:col-span-7 rounded-xl border bg-card p-6 space-y-4">
+                    <h2 class="font-semibold">Communication History</h2>
+                    <div class="space-y-3">
+                        <div v-for="c in client.communications" :key="c.id" class="rounded-lg border p-4 text-sm space-y-1">
+                            <div class="flex items-center justify-between">
+                                <span class="font-semibold">{{ c.subject }}</span>
+                                <span class="rounded bg-muted px-2 py-0.5 text-xs capitalize">{{ c.channel }}</span>
+                            </div>
+                            <p class="text-muted-foreground whitespace-pre-line">{{ c.summary }}</p>
+                            <div class="text-xs text-muted-foreground pt-1">
+                                {{ c.user?.name ?? 'Staff' }} &bull; {{ new Date(c.communicated_at).toLocaleString() }}
+                            </div>
+                        </div>
+                        <div v-if="!client.communications.length" class="text-sm text-muted-foreground">
+                            No communication records logged yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </AppLayout>
+</template>

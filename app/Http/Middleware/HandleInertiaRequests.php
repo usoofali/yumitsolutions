@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Settings\CompanySettingsService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -15,6 +16,10 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'app';
+
+    public function __construct(
+        private readonly CompanySettingsService $settingsService,
+    ) {}
 
     /**
      * Determines the current asset version.
@@ -35,11 +40,20 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+
         return [
             ...parent::share($request),
-            'name' => config('app.name'),
+            'name' => $this->settingsService->get('company_name', config('app.name')),
+            'company' => fn (): array => $this->settingsService->publicProfile(),
             'auth' => [
-                'user' => $request->user(),
+                'user' => $user,
+                'roles' => fn (): array => $user ? $user->roles()->pluck('slug')->all() : [],
+                'permissions' => fn (): array => $user ? $user->permissionSlugs() : [],
+            ],
+            'flash' => [
+                'success' => fn (): mixed => $request->session()->get('success'),
+                'error' => fn (): mixed => $request->session()->get('error'),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

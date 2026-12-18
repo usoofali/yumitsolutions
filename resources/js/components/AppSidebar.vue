@@ -1,6 +1,19 @@
 <script setup lang="ts">
-import { Link } from '@inertiajs/vue3';
-import { BookOpen, FolderGit2, LayoutGrid } from '@lucide/vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import {
+    Activity,
+    Briefcase,
+    Building2,
+    FileText,
+    FolderKanban,
+    Globe,
+    Inbox,
+    Layers,
+    LayoutGrid,
+    Settings,
+    Users,
+} from '@lucide/vue';
+import { computed } from 'vue';
 import AppLogo from '@/components/AppLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
@@ -14,27 +27,51 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
-import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
 
-const mainNavItems: NavItem[] = [
-    {
-        title: 'Dashboard',
-        href: dashboard(),
-        icon: LayoutGrid,
-    },
-];
+const page = usePage();
+const permissions = computed(() => (page.props.auth as { permissions?: string[] } | undefined)?.permissions ?? []);
+const can = (perm: string) => permissions.value.includes(perm);
+
+const mainNavItems = computed<NavItem[]>(() => {
+    const items: NavItem[] = [
+        { title: 'Dashboard', href: '/admin', icon: LayoutGrid },
+    ];
+
+    if (can('leads.view')) {
+        items.push({ title: 'Leads & Enquiries', href: '/admin/leads', icon: Inbox });
+    }
+    if (can('clients.view')) {
+        items.push({ title: 'Clients (CRM)', href: '/admin/clients', icon: Building2 });
+    }
+    if (can('projects.view')) {
+        items.push({ title: 'Projects', href: '/admin/projects', icon: FolderKanban });
+    }
+    if (can('services.view')) {
+        items.push({ title: 'Service Catalog', href: '/admin/services', icon: Layers });
+    }
+    if (can('cms.view')) {
+        items.push({ title: 'Portfolio', href: '/admin/portfolio', icon: Briefcase });
+        items.push({ title: 'Insights & Blog', href: '/admin/insights', icon: FileText });
+    }
+    if (can('users.view')) {
+        items.push({ title: 'Users & Roles', href: '/admin/users', icon: Users });
+    }
+    if (can('settings.view')) {
+        items.push({ title: 'Company Settings', href: '/admin/settings', icon: Settings });
+    }
+    if (can('audit.view')) {
+        items.push({ title: 'Audit Logs', href: '/admin/audit-logs', icon: Activity });
+    }
+
+    return items;
+});
 
 const footerNavItems: NavItem[] = [
     {
-        title: 'Repository',
-        href: 'https://github.com/laravel/vue-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#vue',
-        icon: BookOpen,
+        title: 'Public Website',
+        href: '/',
+        icon: Globe,
     },
 ];
 </script>
@@ -45,7 +82,7 @@ const footerNavItems: NavItem[] = [
             <SidebarMenu>
                 <SidebarMenuItem>
                     <SidebarMenuButton size="lg" as-child>
-                        <Link :href="dashboard()">
+                        <Link href="/admin">
                             <AppLogo />
                         </Link>
                     </SidebarMenuButton>
