@@ -16,6 +16,7 @@ class SitemapController extends Controller
             route('home'),
             route('about'),
             route('services.index'),
+            route('pricing'),
             route('portfolio.index'),
             route('approach'),
             route('insights.index'),

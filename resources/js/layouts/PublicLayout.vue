@@ -79,6 +79,7 @@ const navLinks = [
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Services', href: '/services' },
+    { label: 'Pricing', href: '/pricing' },
     { label: 'Portfolio', href: '/portfolio' },
     { label: 'Our Approach', href: '/approach' },
     { label: 'Insights', href: '/insights' },

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\MaintenancePackage;
 use App\Models\PortfolioProject;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -20,6 +21,24 @@ class ServiceController extends Controller
 
         return Inertia::render('public/Services/Index', [
             'categories' => $categories,
+        ]);
+    }
+
+    public function pricing(): Response
+    {
+        $categories = ServiceCategory::query()
+            ->active()
+            ->with(['services' => fn ($query) => $query->active()])
+            ->get();
+
+        $maintenancePackages = MaintenancePackage::query()
+            ->where('is_active', true)
+            ->orderBy('default_monthly_price')
+            ->get();
+
+        return Inertia::render('public/Pricing', [
+            'categories' => $categories,
+            'maintenancePackages' => $maintenancePackages,
         ]);
     }
 
