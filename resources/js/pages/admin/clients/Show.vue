@@ -1,7 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Download, FileText, FolderKanban, MessageSquarePlus } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Download, FileText, FolderKanban, MessageSquarePlus, Pencil, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -142,6 +150,64 @@ const uploadDocument = () => {
         onSuccess: () => docForm.reset('title', 'file'),
     });
 };
+
+const showEditModal = ref(false);
+
+const editForm = useForm({
+    type: props.client.type,
+    name: props.client.name,
+    contact_person: props.client.contact_person ?? '',
+    email: props.client.email ?? '',
+    phone: props.client.phone ?? '',
+    whatsapp_number: props.client.whatsapp_number ?? '',
+    address: props.client.address ?? '',
+    country: props.client.country || 'Nigeria',
+    state: props.client.state ?? '',
+    business_category: props.client.business_category ?? '',
+    tax_id: props.client.tax_id ?? '',
+    status: props.client.status,
+    internal_notes: props.client.internal_notes ?? '',
+});
+
+const openEditModal = () => {
+    editForm.clearErrors();
+    editForm.type = props.client.type;
+    editForm.name = props.client.name;
+    editForm.contact_person = props.client.contact_person ?? '';
+    editForm.email = props.client.email ?? '';
+    editForm.phone = props.client.phone ?? '';
+    editForm.whatsapp_number = props.client.whatsapp_number ?? '';
+    editForm.address = props.client.address ?? '';
+    editForm.country = props.client.country || 'Nigeria';
+    editForm.state = props.client.state ?? '';
+    editForm.business_category = props.client.business_category ?? '';
+    editForm.tax_id = props.client.tax_id ?? '';
+    editForm.status = props.client.status;
+    editForm.internal_notes = props.client.internal_notes ?? '';
+    showEditModal.value = true;
+};
+
+const submitEdit = () => {
+    editForm.put(`/admin/clients/${props.client.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showEditModal.value = false;
+        },
+    });
+};
+
+const showDeleteDialog = ref(false);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(`/admin/clients/${props.client.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            showDeleteDialog.value = false;
+        },
+    });
+};
 </script>
 
 <template>
@@ -158,7 +224,7 @@ const uploadDocument = () => {
                         <span v-if="client.business_category">&bull; {{ client.business_category }}</span>
                     </p>
                 </div>
-                <div class="flex gap-4 text-sm">
+                <div class="flex flex-wrap items-center gap-3 text-sm">
                     <div class="rounded-lg border bg-card px-4 py-2">
                         <div class="text-xs text-muted-foreground">Projects</div>
                         <div class="font-bold">{{ summary.total_projects }}</div>
@@ -167,6 +233,22 @@ const uploadDocument = () => {
                         <div class="text-xs text-muted-foreground">Contract Value</div>
                         <div class="font-bold">NGN {{ Number(summary.total_business_value).toLocaleString() }}</div>
                     </div>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
+                        @click="openEditModal"
+                    >
+                        <Pencil class="h-3.5 w-3.5" />
+                        Edit Client
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-500/10"
+                        @click="showDeleteDialog = true"
+                    >
+                        <Trash2 class="h-3.5 w-3.5" />
+                        Archive
+                    </button>
                 </div>
             </div>
 
@@ -431,5 +513,101 @@ const uploadDocument = () => {
                 </div>
             </div>
         </div>
+
+        <Dialog :open="showEditModal" @update:open="(val) => { showEditModal = val; }">
+            <DialogContent class="sm:max-w-xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Edit Client — {{ client.client_code }}</DialogTitle>
+                    <DialogDescription>Update client profile, contact details, location, status, or internal notes.</DialogDescription>
+                </DialogHeader>
+                <form class="space-y-4 mt-2" @submit.prevent="submitEdit">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Client Type</label>
+                            <select v-model="editForm.type" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="organization">Organization</option>
+                                <option value="individual">Individual</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Client / Business Name *</label>
+                            <input v-model="editForm.name" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Contact Person</label>
+                            <input v-model="editForm.contact_person" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Email</label>
+                            <input v-model="editForm.email" type="email" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Phone</label>
+                            <input v-model="editForm.phone" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">WhatsApp</label>
+                            <input v-model="editForm.whatsapp_number" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Business Category</label>
+                            <input v-model="editForm.business_category" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">State / City</label>
+                            <input v-model="editForm.state" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Country *</label>
+                            <input v-model="editForm.country" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Tax ID</label>
+                            <input v-model="editForm.tax_id" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Status</label>
+                            <select v-model="editForm.status" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Physical Address</label>
+                        <input v-model="editForm.address" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Internal Notes</label>
+                        <textarea v-model="editForm.internal_notes" rows="3" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" class="rounded-md border px-4 py-2 text-sm" @click="showEditModal = false">Cancel</button>
+                        <button type="submit" :disabled="editForm.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Archive Client"
+            :description="`Are you sure you want to archive ${client.client_code} (${client.name})?`"
+            confirm-label="Archive"
+            :processing="deleting"
+            @update:open="(val) => { showDeleteDialog = val; }"
+            @confirm="confirmDelete"
+        />
     </AppLayout>
 </template>

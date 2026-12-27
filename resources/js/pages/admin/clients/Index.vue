@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
+import { Pencil, Plus, Trash2 } from '@lucide/vue';
 import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -13,7 +14,14 @@ interface ClientRow {
     contact_person: string | null;
     email: string | null;
     phone: string | null;
+    whatsapp_number: string | null;
+    address: string | null;
+    country: string | null;
+    state: string | null;
+    business_category: string | null;
+    tax_id: string | null;
     status: string;
+    internal_notes: string | null;
     projects_count: number;
 }
 
@@ -30,6 +38,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 const search = ref(props.filters.search);
 const statusFilter = ref(props.filters.status);
 const showModal = ref(false);
+const editingId = ref<number | null>(null);
 
 const form = useForm({
     type: 'organization',
@@ -48,6 +57,37 @@ const form = useForm({
     confirm_duplicate: false,
 });
 
+const openCreate = () => {
+    editingId.value = null;
+    form.clearErrors();
+    form.reset();
+    form.type = 'organization';
+    form.country = 'Nigeria';
+    form.status = 'active';
+    form.confirm_duplicate = false;
+    showModal.value = true;
+};
+
+const openEdit = (client: ClientRow) => {
+    editingId.value = client.id;
+    form.clearErrors();
+    form.type = client.type || 'organization';
+    form.name = client.name;
+    form.contact_person = client.contact_person ?? '';
+    form.email = client.email ?? '';
+    form.phone = client.phone ?? '';
+    form.whatsapp_number = client.whatsapp_number ?? '';
+    form.address = client.address ?? '';
+    form.country = client.country ?? 'Nigeria';
+    form.state = client.state ?? '';
+    form.business_category = client.business_category ?? '';
+    form.tax_id = client.tax_id ?? '';
+    form.status = client.status || 'active';
+    form.internal_notes = client.internal_notes ?? '';
+    form.confirm_duplicate = false;
+    showModal.value = true;
+};
+
 const applyFilters = () => {
     router.get('/admin/clients', {
         ...(search.value ? { search: search.value } : {}),
@@ -56,10 +96,34 @@ const applyFilters = () => {
 };
 
 const submit = () => {
-    form.post('/admin/clients', {
-        onSuccess: () => {
-            showModal.value = false;
-            form.reset();
+    if (editingId.value) {
+        form.put(`/admin/clients/${editingId.value}`, {
+            preserveScroll: true,
+            onSuccess: () => {
+                showModal.value = false;
+                editingId.value = null;
+            },
+        });
+    } else {
+        form.post('/admin/clients', {
+            onSuccess: () => {
+                showModal.value = false;
+                form.reset();
+            },
+        });
+    }
+};
+
+const deleteTarget = ref<ClientRow | null>(null);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    if (!deleteTarget.value) return;
+    deleting.value = true;
+    router.delete(`/admin/clients/${deleteTarget.value.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTarget.value = null;
         },
     });
 };
@@ -93,7 +157,7 @@ const submit = () => {
                     <button
                         type="button"
                         class="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
-                        @click="showModal = true"
+                        @click="openCreate"
                     >
                         <Plus class="h-4 w-4" />
                         Register Client
@@ -111,7 +175,7 @@ const submit = () => {
                             <th class="px-4 py-3">Contact</th>
                             <th class="px-4 py-3">Projects</th>
                             <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3 text-right">Profile</th>
+                            <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
@@ -133,12 +197,30 @@ const submit = () => {
                             <td class="px-4 py-3">{{ client.projects_count }}</td>
                             <td class="px-4 py-3 capitalize">{{ client.status }}</td>
                             <td class="px-4 py-3 text-right">
-                                <Link
-                                    :href="`/admin/clients/${client.id}`"
-                                    class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted"
-                                >
-                                    Open Profile
-                                </Link>
+                                <div class="inline-flex items-center gap-1.5">
+                                    <Link
+                                        :href="`/admin/clients/${client.id}`"
+                                        class="rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+                                    >
+                                        Open Profile
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center rounded-md border p-1.5 hover:bg-muted"
+                                        title="Edit Client"
+                                        @click="openEdit(client)"
+                                    >
+                                        <Pencil class="h-3.5 w-3.5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center rounded-md border border-rose-500/40 p-1.5 text-rose-600 hover:bg-rose-500/10"
+                                        title="Archive Client"
+                                        @click="deleteTarget = client"
+                                    >
+                                        <Trash2 class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!clients.data.length">
@@ -150,10 +232,10 @@ const submit = () => {
 
             <div v-if="showModal" class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
                 <div class="w-full max-w-xl rounded-xl border bg-background p-6 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
-                    <h2 class="text-lg font-bold">Register New Client</h2>
+                    <h2 class="text-lg font-bold">{{ editingId ? 'Edit Client' : 'Register New Client' }}</h2>
 
                     <div
-                        v-if="(form.errors as Record<string, string>).duplicate"
+                        v-if="!editingId && (form.errors as Record<string, string>).duplicate"
                         class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 space-y-2"
                     >
                         <p>{{ (form.errors as Record<string, string>).duplicate }}</p>
@@ -197,7 +279,7 @@ const submit = () => {
                                 <input v-model="form.whatsapp_number" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                             </div>
                         </div>
-                        <div class="grid grid-cols-2 gap-3">
+                        <div class="grid grid-cols-3 gap-3">
                             <div>
                                 <label class="block text-xs font-medium mb-1">Business Category</label>
                                 <input v-model="form.business_category" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
@@ -206,20 +288,52 @@ const submit = () => {
                                 <label class="block text-xs font-medium mb-1">State / City</label>
                                 <input v-model="form.state" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                             </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Country *</label>
+                                <input v-model="form.country" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Tax ID</label>
+                                <input v-model="form.tax_id" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium mb-1">Status</label>
+                                <select v-model="form.status" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                    <option value="active">Active</option>
+                                    <option value="inactive">Inactive</option>
+                                    <option value="suspended">Suspended</option>
+                                </select>
+                            </div>
                         </div>
                         <div>
                             <label class="block text-xs font-medium mb-1">Physical Address</label>
                             <input v-model="form.address" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                         </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Internal Notes</label>
+                            <textarea v-model="form.internal_notes" rows="2" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
                         <div class="flex justify-end gap-2 pt-2">
                             <button type="button" class="rounded-md border px-4 py-2 text-sm" @click="showModal = false">Cancel</button>
                             <button type="submit" :disabled="form.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
-                                Register Client
+                                {{ editingId ? 'Save Changes' : 'Register Client' }}
                             </button>
                         </div>
                     </form>
                 </div>
             </div>
+
+            <ConfirmDialog
+                :open="deleteTarget !== null"
+                title="Archive Client"
+                :description="`Are you sure you want to archive ${deleteTarget?.client_code ?? ''} (${deleteTarget?.name ?? ''})?`"
+                confirm-label="Archive"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTarget = null; }"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>
