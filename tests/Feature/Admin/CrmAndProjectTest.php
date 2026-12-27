@@ -31,7 +31,7 @@ it('registers a client with auto-generated code and detects duplicates', functio
         ->assertRedirect();
 
     $client = Client::query()->where('email', 'ops@zenithlogistics.test')->firstOrFail();
-    expect($client->client_code)->toStartWith('YUM-CLI-');
+    expect($client->client_code)->toStartWith('YUM-');
 
     // Duplicate email should be flagged unless confirmed
     $this->actingAs($admin)
@@ -74,7 +74,7 @@ it('converts a lead into a client and optional project', function (): void {
 
     $project = Project::query()->where('lead_id', $lead->id)->first();
     expect($project)->not->toBeNull();
-    expect($project->project_code)->toStartWith('YUM-PRJ-');
+    expect($project->project_code)->toStartWith('PRJ-');
     expect($project->title)->toBe('Adeyemi Custom ERP Portal');
 });
 

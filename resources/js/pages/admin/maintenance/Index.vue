@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
-import { Plus } from '@lucide/vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -77,6 +78,20 @@ const submit = () => {
         },
     });
 };
+
+const deleteTarget = ref<{ id: number; ref: string } | null>(null);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    if (!deleteTarget.value) return;
+    deleting.value = true;
+    router.delete(`/admin/maintenance/${deleteTarget.value.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTarget.value = null;
+        },
+    });
+};
 </script>
 
 <template>
@@ -126,9 +141,19 @@ const submit = () => {
                             </td>
                             <td class="px-4 py-3 capitalize">{{ c.status.replace('_', ' ') }}</td>
                             <td class="px-4 py-3 text-right">
-                                <Link :href="`/admin/maintenance/${c.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
-                                    Open
-                                </Link>
+                                <div class="inline-flex items-center gap-2">
+                                    <Link :href="`/admin/maintenance/${c.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
+                                        Open
+                                    </Link>
+                                    <button
+                                        type="button"
+                                        class="inline-flex items-center rounded-md border border-rose-500/40 p-1.5 text-rose-600 hover:bg-rose-500/10"
+                                        title="Delete Contract"
+                                        @click="deleteTarget = { id: c.id, ref: c.contract_reference }"
+                                    >
+                                        <Trash2 class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!contracts.data.length">
@@ -219,6 +244,15 @@ const submit = () => {
                     </form>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="deleteTarget !== null"
+                title="Delete Maintenance Contract"
+                :description="`Are you sure you want to delete ${deleteTarget?.ref ?? ''}? Linked tickets and invoices will remain intact.`"
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTarget = null; }"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

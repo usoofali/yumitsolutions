@@ -29,7 +29,7 @@ class InvoiceService
             $data['tax_rate'] ?? 0,
         );
 
-        $prefix = (string) $this->settingsService->get('invoice_prefix', 'YUM-INV');
+        $prefix = (string) $this->settingsService->get('invoice_prefix', 'INV');
 
         return DB::transaction(function () use ($data, $totals, $prefix): Invoice {
             $status = ($data['status'] ?? 'draft') === 'issued' ? 'issued' : 'draft';
@@ -69,6 +69,60 @@ class InvoiceService
         });
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @param  array<int, array{service_id?: int|null, description: string, quantity: numeric-string|int|float, unit_price: numeric-string|int|float}>  $items
+     */
+    public function update(Invoice $invoice, array $data, array $items): Invoice
+    {
+        if ($invoice->status === 'cancelled') {
+            throw new InvalidArgumentException('Cancelled invoices cannot be edited.');
+        }
+
+        $totals = FinancialCalculator::calculate(
+            $items,
+            $data['discount_amount'] ?? 0,
+            $data['tax_rate'] ?? 0,
+        );
+
+        $paidMinor = FinancialCalculator::toMinor($invoice->amount_paid);
+        $newTotalMinor = FinancialCalculator::toMinor($totals['grand_total']);
+        if ($newTotalMinor < $paidMinor) {
+            throw new InvalidArgumentException('Invoice total cannot be less than the amount already paid.');
+        }
+
+        return DB::transaction(function () use ($invoice, $data, $totals): Invoice {
+            $invoice->update([
+                'client_id' => $data['client_id'],
+                'project_id' => $data['project_id'] ?? null,
+                'invoice_date' => $data['invoice_date'],
+                'due_date' => $data['due_date'] ?? null,
+                'description' => $data['description'] ?? null,
+                'currency' => $data['currency'],
+                'subtotal' => $totals['subtotal'],
+                'discount_amount' => $totals['discount_amount'],
+                'tax_rate' => $totals['tax_rate'],
+                'tax_amount' => $totals['tax_amount'],
+                'total_payable' => $totals['grand_total'],
+                'payment_instructions' => $data['payment_instructions'] ?? null,
+                'terms_and_conditions' => $data['terms_and_conditions'] ?? null,
+            ]);
+
+            $invoice->items()->delete();
+            $invoice->items()->createMany($totals['items']);
+
+            $updated = $this->recalculateBalances($invoice);
+
+            AuditLogger::log('invoice.updated', $updated, [
+                'invoice_number' => $updated->invoice_number,
+                'total_payable' => $updated->total_payable,
+                'currency' => $updated->currency,
+            ]);
+
+            return $updated;
+        });
+    }
+
     public function issue(Invoice $invoice): Invoice
     {
         if (! $invoice->isMutable()) {
@@ -104,7 +158,7 @@ class InvoiceService
             }
 
             $creditNote = CreditNote::query()->create([
-                'credit_note_number' => $this->numberGenerator->next('YUM-CRN'),
+                'credit_note_number' => $this->numberGenerator->next('CRN'),
                 'invoice_id' => $invoice->id,
                 'client_id' => $invoice->client_id,
                 'amount' => FinancialCalculator::fromMinor($amountMinor),

@@ -15,6 +15,7 @@ use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 class PaymentController extends Controller
 {
@@ -58,6 +59,34 @@ class PaymentController extends Controller
         $payment = $paymentService->record($validated, $validated['allocations'] ?? []);
 
         return back()->with('success', "Payment {$payment->payment_reference} recorded.");
+    }
+
+    public function update(Request $request, Payment $payment, PaymentService $paymentService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'payment_date' => ['required', 'date'],
+            'payment_method' => ['required', 'string', Rule::in(['bank_transfer', 'cash', 'online', 'other'])],
+            'transaction_reference' => ['nullable', 'string', 'max:120'],
+            'bank_details' => ['nullable', 'string', 'max:200'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        try {
+            $paymentService->update($payment, $validated);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Payment {$payment->payment_reference} updated.");
+    }
+
+    public function destroy(Payment $payment, PaymentService $paymentService): RedirectResponse
+    {
+        $ref = $payment->payment_reference;
+        $paymentService->delete($payment);
+
+        return back()->with('success', "Payment {$ref} deleted and linked invoice balances updated.");
     }
 
     public function receipt(Payment $payment, CompanySettingsService $settingsService): HttpResponse

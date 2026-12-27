@@ -134,8 +134,7 @@ class Client extends Model
     public static function generateClientCode(): string
     {
         return DB::transaction(function (): string {
-            $year = now()->format('Y');
-            $prefix = "YUM-CLI-{$year}-";
+            $prefix = 'YUM-';
 
             $latest = static::withTrashed()
                 ->where('client_code', 'like', "{$prefix}%")
@@ -147,7 +146,7 @@ class Client extends Model
                 ? ((int) substr((string) $latest, strlen($prefix))) + 1
                 : 1;
 
-            return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
         });
     }
 }

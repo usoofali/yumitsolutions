@@ -9,19 +9,19 @@ class DocumentNumberGenerator
 {
     public function next(string $prefix, ?int $year = null): string
     {
-        $targetYear = $year ?? (int) now()->format('Y');
+        $sequenceYear = $year ?? 0;
 
-        return DB::transaction(function () use ($prefix, $targetYear): string {
+        return DB::transaction(function () use ($prefix, $sequenceYear): string {
             $sequence = NumberSequence::query()
                 ->where('prefix', $prefix)
-                ->where('year', $targetYear)
+                ->where('year', $sequenceYear)
                 ->lockForUpdate()
                 ->first();
 
             if ($sequence === null) {
                 $sequence = NumberSequence::query()->create([
                     'prefix' => $prefix,
-                    'year' => $targetYear,
+                    'year' => $sequenceYear,
                     'last_sequence' => 0,
                 ]);
             }
@@ -29,7 +29,7 @@ class DocumentNumberGenerator
             $nextNumber = $sequence->last_sequence + 1;
             $sequence->update(['last_sequence' => $nextNumber]);
 
-            return sprintf('%s-%d-%04d', $prefix, $targetYear, $nextNumber);
+            return sprintf('%s-%03d', $prefix, $nextNumber);
         });
     }
 }

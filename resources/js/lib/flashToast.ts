@@ -8,6 +8,18 @@ type FlashProps = {
     toast?: FlashToast;
 };
 
+const DEFAULT_TOAST_DURATION = 4000;
+
+function showToast(type: FlashToast['type'], message: string, duration = DEFAULT_TOAST_DURATION): void {
+    const id = toast[type](message, { duration });
+
+    if (typeof window !== 'undefined') {
+        window.setTimeout(() => {
+            toast.dismiss(id);
+        }, duration + 500);
+    }
+}
+
 export function initializeFlashToast(): void {
     // Inertia v3 native flash event (starter kit compatibility)
     router.on('flash', (event) => {
@@ -15,7 +27,7 @@ export function initializeFlashToast(): void {
         const data = flash?.toast;
 
         if (data) {
-            toast[data.type](data.message);
+            showToast(data.type, data.message);
         }
     });
 
@@ -24,11 +36,11 @@ export function initializeFlashToast(): void {
         const flash = event.detail.page.props.flash as FlashProps | undefined;
 
         if (flash?.success) {
-            toast.success(flash.success);
+            showToast('success', flash.success);
         }
 
         if (flash?.error) {
-            toast.error(flash.error);
+            showToast('error', flash.error);
         }
     });
 
@@ -38,7 +50,7 @@ export function initializeFlashToast(): void {
         const firstMessage = Object.values(errors).find((msg) => Boolean(msg));
 
         if (firstMessage) {
-            toast.error(firstMessage);
+            showToast('error', firstMessage);
         }
     });
 }

@@ -4,6 +4,7 @@ use App\Domain\Finance\FinancialCalculator;
 use App\Models\Client;
 use App\Models\ExpenseCategory;
 use App\Models\Invoice;
+use App\Models\Payment;
 use App\Models\Quotation;
 use App\Models\Role;
 use App\Models\User;
@@ -62,7 +63,7 @@ it('creates quotation, converts to invoice, records partial and full payments, a
         ->assertRedirect();
 
     $quotation = Quotation::query()->firstOrFail();
-    expect($quotation->quotation_number)->toStartWith('YUM-QTN-');
+    expect($quotation->quotation_number)->toStartWith('QTN-');
     expect($quotation->grand_total)->toBe('110000.00');
 
     // Download Quotation PDF
@@ -78,7 +79,7 @@ it('creates quotation, converts to invoice, records partial and full payments, a
 
     expect($quotation->fresh()->status)->toBe('converted');
     $invoice = Invoice::query()->where('quotation_id', $quotation->id)->firstOrFail();
-    expect($invoice->invoice_number)->toStartWith('YUM-INV-');
+    expect($invoice->invoice_number)->toStartWith('INV-');
     expect($invoice->total_payable)->toBe('110000.00');
     expect($invoice->outstanding_balance)->toBe('110000.00');
 
@@ -189,4 +190,129 @@ it('blocks technical support from accessing financial modules', function (): voi
     $this->actingAs($supportUser)->get('/admin/invoices')->assertForbidden();
     $this->actingAs($supportUser)->get('/admin/payments')->assertForbidden();
     $this->actingAs($supportUser)->get('/admin/reports')->assertForbidden();
+});
+
+it('allows editing and deleting quotations, invoices, payments, and expenses with balance recalculation', function (): void {
+    $admin = User::query()->where('email', 'admin@yumitsolutions.com')->firstOrFail();
+    $client = Client::query()->create([
+        'client_code' => 'YUM-CLI-2026-0099',
+        'type' => 'organization',
+        'name' => 'Edit Delete Test Corp',
+        'country' => 'Nigeria',
+        'status' => 'active',
+    ]);
+
+    // 1. Quotation edit & delete
+    $this->actingAs($admin)->post('/admin/quotations', [
+        'client_id' => $client->id,
+        'quotation_date' => '2026-12-18',
+        'currency' => 'NGN',
+        'tax_rate' => 0,
+        'items' => [['description' => 'Initial Scope', 'quantity' => 1, 'unit_price' => 100000]],
+    ])->assertRedirect();
+
+    $quotation = Quotation::query()->latest('id')->firstOrFail();
+    $this->actingAs($admin)->put("/admin/quotations/{$quotation->id}", [
+        'client_id' => $client->id,
+        'quotation_date' => '2026-12-19',
+        'currency' => 'NGN',
+        'tax_rate' => 10,
+        'items' => [['description' => 'Updated Scope', 'quantity' => 2, 'unit_price' => 75000]],
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect((float) $quotation->fresh()->grand_total)->toBe(165000.0);
+
+    $this->actingAs($admin)->delete("/admin/quotations/{$quotation->id}")
+        ->assertRedirect('/admin/quotations')
+        ->assertSessionHas('success');
+    expect($quotation->fresh()->trashed())->toBeTrue();
+
+    // 2. Invoice edit, payment edit/delete (recalculating invoice), and invoice delete
+    $this->actingAs($admin)->post('/admin/invoices', [
+        'client_id' => $client->id,
+        'invoice_date' => '2026-12-18',
+        'currency' => 'NGN',
+        'tax_rate' => 0,
+        'status' => 'issued',
+        'items' => [['description' => 'Build', 'quantity' => 1, 'unit_price' => 200000]],
+    ])->assertRedirect();
+
+    $invoice = Invoice::query()->latest('id')->firstOrFail();
+    $this->actingAs($admin)->put("/admin/invoices/{$invoice->id}", [
+        'client_id' => $client->id,
+        'invoice_date' => '2026-12-18',
+        'due_date' => '2026-12-30',
+        'currency' => 'NGN',
+        'tax_rate' => 0,
+        'description' => 'Revised Build',
+        'items' => [['description' => 'Revised Build', 'quantity' => 1, 'unit_price' => 250000]],
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect((float) $invoice->fresh()->total_payable)->toBe(250000.0);
+    expect((float) $invoice->fresh()->outstanding_balance)->toBe(250000.0);
+
+    $this->actingAs($admin)->post('/admin/payments', [
+        'client_id' => $client->id,
+        'amount' => 100000,
+        'currency' => 'NGN',
+        'payment_date' => '2026-12-20',
+        'payment_method' => 'bank_transfer',
+        'allocations' => [['invoice_id' => $invoice->id, 'amount' => 100000]],
+    ])->assertRedirect();
+
+    $payment = Payment::query()->latest('id')->firstOrFail();
+    expect((float) $invoice->fresh()->outstanding_balance)->toBe(150000.0);
+
+    // Edit payment
+    $this->actingAs($admin)->put("/admin/payments/{$payment->id}", [
+        'amount' => 120000,
+        'payment_date' => '2026-12-21',
+        'payment_method' => 'online',
+        'transaction_reference' => 'TX-999',
+    ])->assertRedirect()->assertSessionHas('success');
+    expect($payment->fresh()->transaction_reference)->toBe('TX-999');
+
+    // Invoice with allocated payment cannot be deleted yet
+    $this->actingAs($admin)->delete("/admin/invoices/{$invoice->id}")
+        ->assertRedirect()
+        ->assertSessionHas('error');
+    expect($invoice->fresh()->trashed())->toBeFalse();
+
+    // Delete payment reverses allocation & restores invoice balance
+    $this->actingAs($admin)->delete("/admin/payments/{$payment->id}")
+        ->assertRedirect()
+        ->assertSessionHas('success');
+    expect(Payment::query()->find($payment->id))->toBeNull();
+    expect((float) $invoice->fresh()->outstanding_balance)->toBe(250000.0);
+
+    // Now invoice can be deleted
+    $this->actingAs($admin)->delete("/admin/invoices/{$invoice->id}")
+        ->assertRedirect('/admin/invoices')
+        ->assertSessionHas('success');
+    expect($invoice->fresh()->trashed())->toBeTrue();
+
+    // 3. Expense edit & delete
+    $category = ExpenseCategory::query()->firstOrFail();
+    $this->actingAs($admin)->post('/admin/expenses', [
+        'expense_category_id' => $category->id,
+        'description' => 'Initial Hosting',
+        'amount' => 15000,
+        'currency' => 'NGN',
+        'expense_date' => '2026-12-18',
+        'payment_method' => 'card',
+    ])->assertRedirect();
+
+    $expense = \App\Models\Expense::query()->latest('id')->firstOrFail();
+    $this->actingAs($admin)->put("/admin/expenses/{$expense->id}", [
+        'expense_category_id' => $category->id,
+        'description' => 'Updated Hosting',
+        'amount' => 18500,
+        'currency' => 'NGN',
+        'expense_date' => '2026-12-19',
+        'payment_method' => 'bank_transfer',
+        'vendor' => 'DigitalOcean',
+    ])->assertRedirect()->assertSessionHas('success');
+
+    expect($expense->fresh()->description)->toBe('Updated Hosting');
+    expect((float) $expense->fresh()->amount)->toBe(18500.0);
 });

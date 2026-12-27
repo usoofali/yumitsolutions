@@ -58,7 +58,7 @@ const navGroups = computed<NavGroup[]>(() => {
         {
             title: 'SaaS Products',
             items: [
-                ...(can('saas.view') ? [{ title: 'SaaS Catalog', href: '/admin/saas-products', icon: Cloud, iconClass: 'text-orange-400' }] : []),
+                ...(can('saas.view') ? [{ title: 'Catalog', href: '/admin/saas-products', icon: Cloud, iconClass: 'text-orange-400' }] : []),
                 ...(can('saas.view') ? [{ title: 'Subscriptions', href: '/admin/saas-subscriptions', icon: ServerCog, iconClass: 'text-amber-300' }] : []),
             ],
         },

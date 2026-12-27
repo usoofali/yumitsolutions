@@ -26,6 +26,8 @@ const props = defineProps<ToasterProps>();
             '--border-radius': 'var(--radius)',
         }"
         v-bind="props"
+        :duration="props.duration ?? 4000"
+        :close-button="props.closeButton ?? true"
     >
         <template #success-icon>
             <CircleCheckIcon class="size-4" />

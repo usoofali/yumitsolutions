@@ -21,6 +21,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use InvalidArgumentException;
 
 class InvoiceController extends Controller
 {
@@ -87,9 +88,64 @@ class InvoiceController extends Controller
             'creditNotes',
         ]);
 
+        $clients = Client::query()
+            ->where(fn ($q) => $q->where('status', 'active')->orWhere('id', $invoice->client_id))
+            ->orderBy('name')
+            ->get(['id', 'client_code', 'name']);
+        $projects = Project::query()->orderBy('title')->get(['id', 'client_id', 'project_code', 'title']);
+        $services = Service::query()->active()->get(['id', 'name', 'default_price', 'currency']);
+
         return Inertia::render('admin/invoices/Show', [
             'invoice' => $invoice,
+            'clients' => $clients,
+            'projects' => $projects,
+            'services' => $services,
         ]);
+    }
+
+    public function update(Request $request, Invoice $invoice, InvoiceService $invoiceService): RedirectResponse
+    {
+        $validated = $request->validate([
+            'client_id' => ['required', 'integer', 'exists:clients,id'],
+            'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'invoice_date' => ['required', 'date'],
+            'due_date' => ['nullable', 'date'],
+            'description' => ['nullable', 'string', 'max:255'],
+            'currency' => ['required', 'string', Rule::in(['NGN', 'USD'])],
+            'discount_amount' => ['nullable', 'numeric', 'min:0'],
+            'tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'payment_instructions' => ['nullable', 'string', 'max:1000'],
+            'terms_and_conditions' => ['nullable', 'string', 'max:2000'],
+            'items' => ['required', 'array', 'min:1'],
+            'items.*.service_id' => ['nullable', 'integer', 'exists:services,id'],
+            'items.*.description' => ['required', 'string', 'max:255'],
+            'items.*.quantity' => ['required', 'numeric', 'gt:0'],
+            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        try {
+            $invoiceService->update($invoice, $validated, $validated['items']);
+        } catch (InvalidArgumentException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Invoice {$invoice->invoice_number} updated.");
+    }
+
+    public function destroy(Invoice $invoice): RedirectResponse
+    {
+        if ($invoice->paymentAllocations()->exists()) {
+            return back()->with('error', 'Invoices with recorded payments cannot be deleted. Remove or reverse the payments first.');
+        }
+
+        $number = $invoice->invoice_number;
+        $invoice->delete();
+
+        AuditLogger::log('invoice.deleted', $invoice, ['invoice_number' => $number]);
+
+        return redirect()
+            ->route('admin.invoices.index')
+            ->with('success', "Invoice {$number} deleted.");
     }
 
     public function issue(Invoice $invoice, InvoiceService $invoiceService): RedirectResponse

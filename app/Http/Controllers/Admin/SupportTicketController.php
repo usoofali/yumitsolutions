@@ -62,7 +62,7 @@ class SupportTicketController extends Controller
 
         $ticket = SupportTicket::query()->create([
             ...$validated,
-            'ticket_reference' => $numberGenerator->next('YUM-TKT'),
+            'ticket_reference' => $numberGenerator->next('TKT'),
             'status' => empty($validated['assigned_to']) ? 'open' : 'assigned',
             'created_by' => Auth::id(),
         ]);
@@ -81,16 +81,25 @@ class SupportTicketController extends Controller
     {
         $ticket->load(['client', 'project', 'contract', 'assignee:id,name', 'activities.user:id,name']);
         $staff = User::query()->where('is_active', true)->orderBy('name')->get(['id', 'name']);
+        $contracts = MaintenanceContract::query()
+            ->where('client_id', $ticket->client_id)
+            ->orderBy('contract_reference')
+            ->get(['id', 'client_id', 'contract_reference', 'managed_application']);
 
         return Inertia::render('admin/tickets/Show', [
             'ticket' => $ticket,
             'staff' => $staff,
+            'contracts' => $contracts,
         ]);
     }
 
     public function update(Request $request, SupportTicket $ticket): RedirectResponse
     {
         $validated = $request->validate([
+            'title' => ['sometimes', 'required', 'string', 'max:220'],
+            'description' => ['sometimes', 'required', 'string', 'max:5000'],
+            'channel' => ['sometimes', 'required', 'string', Rule::in(['portal', 'email', 'whatsapp', 'phone'])],
+            'maintenance_contract_id' => ['sometimes', 'nullable', 'integer', 'exists:maintenance_contracts,id'],
             'status' => ['required', 'string', Rule::in(['open', 'assigned', 'in_progress', 'awaiting_client', 'resolved', 'closed'])],
             'priority' => ['required', 'string', Rule::in(['low', 'normal', 'high', 'critical'])],
             'assigned_to' => ['nullable', 'integer', 'exists:users,id'],
@@ -110,6 +119,18 @@ class SupportTicketController extends Controller
         AuditLogger::log('ticket.updated', $ticket, ['status' => $ticket->status]);
 
         return back()->with('success', "Ticket {$ticket->ticket_reference} updated.");
+    }
+
+    public function destroy(SupportTicket $ticket): RedirectResponse
+    {
+        $ref = $ticket->ticket_reference;
+        $ticket->delete();
+
+        AuditLogger::log('ticket.deleted', $ticket, ['ticket_reference' => $ref]);
+
+        return redirect()
+            ->route('admin.tickets.index')
+            ->with('success', "Support ticket {$ref} deleted.");
     }
 
     public function storeActivity(Request $request, SupportTicket $ticket): RedirectResponse

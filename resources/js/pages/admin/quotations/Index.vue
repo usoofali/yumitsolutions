@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { Plus, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -74,6 +75,20 @@ const submit = () => {
         },
     });
 };
+
+const deleteTarget = ref<{ id: number; number: string } | null>(null);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    if (!deleteTarget.value) return;
+    deleting.value = true;
+    router.delete(`/admin/quotations/${deleteTarget.value.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            deleteTarget.value = null;
+        },
+    });
+};
 </script>
 
 <template>
@@ -102,8 +117,9 @@ const submit = () => {
                         <tr>
                             <th class="px-4 py-3">Quotation # / Date</th>
                             <th class="px-4 py-3">Client</th>
+                            <th class="px-4 py-3">Status</th>
                             <th class="px-4 py-3">Total</th>
-                            <th class="px-4 py-3 text-right">Action</th>
+                            <th class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y">
@@ -113,15 +129,27 @@ const submit = () => {
                                 <div class="text-xs text-muted-foreground">{{ q.quotation_date.slice(0, 10) }}</div>
                             </td>
                             <td class="px-4 py-3">{{ q.client?.name }}</td>
+                            <td class="px-4 py-3 capitalize text-xs">{{ q.status.replace('_', ' ') }}</td>
                             <td class="px-4 py-3 font-mono text-xs">{{ q.currency }} {{ Number(q.grand_total).toLocaleString() }}</td>
                             <td class="px-4 py-3 text-right">
-                                <Link :href="`/admin/quotations/${q.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
-                                    Open
-                                </Link>
+                                <div class="inline-flex items-center gap-2">
+                                    <Link :href="`/admin/quotations/${q.id}`" class="rounded-md border px-3 py-1 text-xs font-medium hover:bg-muted">
+                                        Open
+                                    </Link>
+                                    <button
+                                        v-if="q.status !== 'converted'"
+                                        type="button"
+                                        class="inline-flex items-center rounded-md border border-rose-500/40 p-1.5 text-rose-600 hover:bg-rose-500/10"
+                                        title="Delete Quotation"
+                                        @click="deleteTarget = { id: q.id, number: q.quotation_number }"
+                                    >
+                                        <Trash2 class="h-3.5 w-3.5" />
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                         <tr v-if="!quotations.data.length">
-                            <td colspan="4" class="px-4 py-8 text-center text-muted-foreground">No quotations created yet.</td>
+                            <td colspan="5" class="px-4 py-8 text-center text-muted-foreground">No quotations created yet.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -206,6 +234,15 @@ const submit = () => {
                     </form>
                 </div>
             </div>
+            <ConfirmDialog
+                :open="deleteTarget !== null"
+                title="Delete Quotation"
+                :description="`Are you sure you want to delete ${deleteTarget?.number ?? ''}? This action cannot be undone.`"
+                confirm-label="Delete"
+                :processing="deleting"
+                @update:open="(val) => { if (!val) deleteTarget = null; }"
+                @confirm="confirmDelete"
+            />
         </div>
     </AppLayout>
 </template>

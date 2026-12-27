@@ -115,8 +115,7 @@ class Project extends Model
     public static function generateProjectCode(): string
     {
         return DB::transaction(function (): string {
-            $year = now()->format('Y');
-            $prefix = "YUM-PRJ-{$year}-";
+            $prefix = 'PRJ-';
 
             $latest = static::withTrashed()
                 ->where('project_code', 'like', "{$prefix}%")
@@ -128,7 +127,7 @@ class Project extends Model
                 ? ((int) substr((string) $latest, strlen($prefix))) + 1
                 : 1;
 
-            return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
         });
     }
 }

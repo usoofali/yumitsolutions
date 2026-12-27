@@ -40,7 +40,7 @@ it('records a website enquiry as a lead and sends notification', function (): vo
 
     $lead = Lead::query()->where('email', 'amina@example.com')->first();
     expect($lead)->not->toBeNull();
-    expect($lead->reference_number)->toStartWith('YUM-LD-');
+    expect($lead->reference_number)->toStartWith('LD-');
     expect($lead->priority)->toBe('high');
     expect($lead->status)->toBe('new');
 

@@ -48,7 +48,7 @@ class MaintenanceController extends Controller
     public function store(Request $request, DocumentNumberGenerator $numberGenerator): RedirectResponse
     {
         $validated = $this->validateContract($request);
-        $validated['contract_reference'] = $numberGenerator->next('YUM-MNT');
+        $validated['contract_reference'] = $numberGenerator->next('MNT');
 
         $contract = MaintenanceContract::query()->create($validated);
 
@@ -66,8 +66,18 @@ class MaintenanceController extends Controller
     {
         $maintenance->load(['client', 'project', 'package', 'tickets.assignee:id,name']);
 
+        $clients = Client::query()
+            ->where(fn ($q) => $q->where('status', 'active')->orWhere('id', $maintenance->client_id))
+            ->orderBy('name')
+            ->get(['id', 'client_code', 'name']);
+        $projects = Project::query()->orderBy('title')->get(['id', 'client_id', 'project_code', 'title']);
+        $packages = MaintenancePackage::query()->where('is_active', true)->get();
+
         return Inertia::render('admin/maintenance/Show', [
             'contract' => $maintenance,
+            'clients' => $clients,
+            'projects' => $projects,
+            'packages' => $packages,
         ]);
     }
 
@@ -82,6 +92,18 @@ class MaintenanceController extends Controller
         ]);
 
         return back()->with('success', "Contract {$maintenance->contract_reference} updated.");
+    }
+
+    public function destroy(MaintenanceContract $maintenance): RedirectResponse
+    {
+        $ref = $maintenance->contract_reference;
+        $maintenance->delete();
+
+        AuditLogger::log('maintenance.deleted', $maintenance, ['contract_reference' => $ref]);
+
+        return redirect()
+            ->route('admin.maintenance.index')
+            ->with('success', "Maintenance contract {$ref} deleted.");
     }
 
     public function generateInvoice(MaintenanceContract $maintenance, InvoiceService $invoiceService): RedirectResponse

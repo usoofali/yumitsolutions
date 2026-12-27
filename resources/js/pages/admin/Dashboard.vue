@@ -110,54 +110,65 @@ const doughnutData = computed(() => ({
 
             <!-- KPI Cards -->
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <div class="rounded-xl border bg-card p-5">
+                <Link href="/admin/clients" class="block rounded-xl border bg-card p-5 transition hover:border-orange-500/50 hover:shadow-sm">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Total Clients</span>
                         <Building2 class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.total_clients }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">{{ stats.active_clients }} active clients</div>
-                </div>
+                </Link>
 
-                <div class="rounded-xl border bg-card p-5">
+                <Link href="/admin/leads?status=new" class="block rounded-xl border bg-card p-5 transition hover:border-orange-500/50 hover:shadow-sm">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>New Enquiries</span>
                         <Inbox class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.new_enquiries }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">Awaiting initial contact</div>
-                </div>
+                </Link>
 
-                <div class="rounded-xl border bg-card p-5">
+                <Link href="/admin/projects" class="block rounded-xl border bg-card p-5 transition hover:border-orange-500/50 hover:shadow-sm">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Active Projects</span>
                         <FolderKanban class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.active_projects }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">In delivery pipeline</div>
-                </div>
+                </Link>
 
-                <div class="rounded-xl border bg-card p-5">
+                <Link href="/admin/projects?status=completed" class="block rounded-xl border bg-card p-5 transition hover:border-orange-500/50 hover:shadow-sm">
                     <div class="flex items-center justify-between text-sm text-muted-foreground">
                         <span>Completed Projects</span>
                         <CheckCircle2 class="h-4 w-4 text-orange-600" />
                     </div>
                     <div class="mt-2 text-3xl font-bold">{{ stats.completed_projects }}</div>
                     <div class="mt-1 text-xs text-muted-foreground">{{ stats.active_services }} active services</div>
-                </div>
+                </Link>
             </div>
 
             <!-- Charts -->
             <div class="grid lg:grid-cols-12 gap-6">
                 <div class="lg:col-span-7 rounded-xl border bg-card p-6">
-                    <h2 class="font-semibold mb-4">Lead &amp; Client Acquisition (6 Months)</h2>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-semibold">Lead &amp; Client Acquisition (6 Months)</h2>
+                        <div class="flex items-center gap-3 text-xs font-semibold text-orange-600">
+                            <Link href="/admin/leads" class="hover:underline">Leads</Link>
+                            <Link href="/admin/clients" class="hover:underline">Clients</Link>
+                        </div>
+                    </div>
                     <div class="h-64">
                         <Bar :data="barData" :options="{ responsive: true, maintainAspectRatio: false }" />
                     </div>
                 </div>
 
                 <div class="lg:col-span-5 rounded-xl border bg-card p-6">
-                    <h2 class="font-semibold mb-4">Project Status Distribution</h2>
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="font-semibold">Project Status Distribution</h2>
+                        <Link href="/admin/projects" class="text-xs font-semibold text-orange-600 hover:underline">
+                            View projects &rarr;
+                        </Link>
+                    </div>
                     <div v-if="Object.keys(projectStatusDistribution).length" class="h-64">
                         <Doughnut :data="doughnutData" :options="{ responsive: true, maintainAspectRatio: false }" />
                     </div>
@@ -177,7 +188,12 @@ const doughnutData = computed(() => ({
                         </Link>
                     </div>
                     <div class="divide-y text-sm">
-                        <div v-for="lead in recentLeads" :key="lead.id" class="px-6 py-3 flex items-center justify-between">
+                        <Link
+                            v-for="lead in recentLeads"
+                            :key="lead.id"
+                            :href="`/admin/leads?search=${encodeURIComponent(lead.reference_number)}`"
+                            class="px-6 py-3 flex items-center justify-between transition hover:bg-muted/50"
+                        >
                             <div>
                                 <div class="font-medium">{{ lead.name }}</div>
                                 <div class="text-xs text-muted-foreground">{{ lead.reference_number }} &bull; {{ lead.service?.name ?? 'General' }}</div>
@@ -185,23 +201,31 @@ const doughnutData = computed(() => ({
                             <span class="rounded-full bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-700 capitalize">
                                 {{ lead.status.replace('_', ' ') }}
                             </span>
-                        </div>
+                        </Link>
                         <div v-if="!recentLeads.length" class="px-6 py-6 text-center text-muted-foreground">No enquiries yet.</div>
                     </div>
                 </div>
 
                 <div class="lg:col-span-5 rounded-xl border bg-card">
-                    <div class="px-6 py-4 border-b">
+                    <div class="flex items-center justify-between px-6 py-4 border-b">
                         <h2 class="font-semibold">Upcoming Lead Follow-ups</h2>
+                        <Link href="/admin/calendar" class="text-xs font-semibold text-orange-600 hover:underline">
+                            Calendar &rarr;
+                        </Link>
                     </div>
                     <div class="divide-y text-sm">
-                        <div v-for="item in upcomingFollowUps" :key="item.id" class="px-6 py-3 flex items-center justify-between">
+                        <Link
+                            v-for="item in upcomingFollowUps"
+                            :key="item.id"
+                            :href="`/admin/leads?search=${encodeURIComponent(item.reference_number)}`"
+                            class="px-6 py-3 flex items-center justify-between transition hover:bg-muted/50"
+                        >
                             <div>
                                 <div class="font-medium">{{ item.name }}</div>
                                 <div class="text-xs text-muted-foreground">{{ item.reference_number }}</div>
                             </div>
                             <div class="text-xs font-mono text-amber-700">{{ item.follow_up_date.slice(0, 10) }}</div>
-                        </div>
+                        </Link>
                         <div v-if="!upcomingFollowUps.length" class="px-6 py-6 text-center text-muted-foreground">No scheduled follow-ups.</div>
                     </div>
                 </div>

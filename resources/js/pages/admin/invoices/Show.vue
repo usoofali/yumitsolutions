@@ -1,16 +1,27 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { BellRing, Download, Mail, MessageCircle } from '@lucide/vue';
+import { BellRing, Download, Mail, MessageCircle, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
 const props = defineProps<{
     invoice: {
         id: number;
+        client_id: number;
+        project_id: number | null;
         invoice_number: string;
         invoice_date: string;
         due_date: string | null;
+        description: string | null;
         currency: string;
         subtotal: string;
         discount_amount: string;
@@ -20,9 +31,18 @@ const props = defineProps<{
         amount_paid: string;
         outstanding_balance: string;
         status: string;
+        payment_instructions: string | null;
+        terms_and_conditions: string | null;
         client: { id: number; client_code: string; name: string; email: string | null; whatsapp_number: string | null; phone: string | null };
         quotation?: { id: number; quotation_number: string } | null;
-        items: Array<{ id: number; description: string; quantity: string; unit_price: string; line_total: string }>;
+        items: Array<{
+            id: number;
+            service_id: number | null;
+            description: string;
+            quantity: string;
+            unit_price: string;
+            line_total: string;
+        }>;
         payment_allocations: Array<{
             id: number;
             allocated_amount: string;
@@ -30,6 +50,9 @@ const props = defineProps<{
         }>;
         credit_notes: Array<{ id: number; credit_note_number: string; amount: string; reason: string; issued_at: string }>;
     };
+    clients: Array<{ id: number; client_code: string; name: string }>;
+    projects: Array<{ id: number; client_id: number; project_code: string; title: string }>;
+    services: Array<{ id: number; name: string; default_price: string | null; currency: string }>;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -71,6 +94,94 @@ const submitCreditNote = () => {
         },
     });
 };
+
+const showEditModal = ref(false);
+
+const editForm = useForm({
+    client_id: props.invoice.client_id,
+    project_id: (props.invoice.project_id ?? '') as number | string,
+    invoice_date: props.invoice.invoice_date.slice(0, 10),
+    due_date: props.invoice.due_date ? props.invoice.due_date.slice(0, 10) : '',
+    description: props.invoice.description ?? '',
+    currency: props.invoice.currency,
+    discount_amount: props.invoice.discount_amount,
+    tax_rate: props.invoice.tax_rate,
+    payment_instructions: props.invoice.payment_instructions ?? '',
+    terms_and_conditions: props.invoice.terms_and_conditions ?? '',
+    items: props.invoice.items.map((i) => ({
+        service_id: (i.service_id ?? '') as number | string,
+        description: i.description,
+        quantity: Number(i.quantity),
+        unit_price: i.unit_price,
+    })),
+});
+
+const openEditModal = () => {
+    editForm.clearErrors();
+    editForm.client_id = props.invoice.client_id;
+    editForm.project_id = props.invoice.project_id ?? '';
+    editForm.invoice_date = props.invoice.invoice_date.slice(0, 10);
+    editForm.due_date = props.invoice.due_date ? props.invoice.due_date.slice(0, 10) : '';
+    editForm.description = props.invoice.description ?? '';
+    editForm.currency = props.invoice.currency;
+    editForm.discount_amount = props.invoice.discount_amount;
+    editForm.tax_rate = props.invoice.tax_rate;
+    editForm.payment_instructions = props.invoice.payment_instructions ?? '';
+    editForm.terms_and_conditions = props.invoice.terms_and_conditions ?? '';
+    editForm.items = props.invoice.items.map((i) => ({
+        service_id: i.service_id ?? '',
+        description: i.description,
+        quantity: Number(i.quantity),
+        unit_price: i.unit_price,
+    }));
+    showEditModal.value = true;
+};
+
+const clientProjects = computed(() =>
+    props.projects.filter((p) => String(p.client_id) === String(editForm.client_id)),
+);
+
+const addItem = () => {
+    editForm.items.push({ service_id: '', description: '', quantity: 1, unit_price: '0' });
+};
+
+const removeItem = (idx: number) => {
+    if (editForm.items.length > 1) {
+        editForm.items.splice(idx, 1);
+    }
+};
+
+const selectService = (idx: number, serviceId: string) => {
+    const svc = props.services.find((s) => String(s.id) === serviceId);
+    if (svc) {
+        editForm.items[idx].description = svc.name;
+        if (svc.default_price) {
+            editForm.items[idx].unit_price = svc.default_price;
+        }
+    }
+};
+
+const submitEdit = () => {
+    editForm.put(`/admin/invoices/${props.invoice.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            showEditModal.value = false;
+        },
+    });
+};
+
+const showDeleteDialog = ref(false);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(`/admin/invoices/${props.invoice.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            showDeleteDialog.value = false;
+        },
+    });
+};
 </script>
 
 <template>
@@ -80,12 +191,22 @@ const submitCreditNote = () => {
         <div class="p-6 max-w-5xl space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
+                    <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ invoice.status.replace('_', ' ') }}</div>
                     <h1 class="text-2xl font-bold tracking-tight">{{ invoice.invoice_number }}</h1>
                     <Link :href="`/admin/clients/${invoice.client.id}`" class="text-sm text-muted-foreground hover:underline">
                         {{ invoice.client.name }}
                     </Link>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button
+                        v-if="invoice.status !== 'cancelled'"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
+                        @click="openEditModal"
+                    >
+                        <Pencil class="h-3.5 w-3.5" />
+                        Edit
+                    </button>
                     <a
                         :href="`/admin/invoices/${invoice.id}/pdf`"
                         class="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
@@ -136,6 +257,15 @@ const submitCreditNote = () => {
                         @click="showCancelModal = true"
                     >
                         Cancel / Credit Note
+                    </button>
+                    <button
+                        v-if="!invoice.payment_allocations.length"
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-500/10"
+                        @click="showDeleteDialog = true"
+                    >
+                        <Trash2 class="h-3.5 w-3.5" />
+                        Delete
                     </button>
                 </div>
             </div>
@@ -198,5 +328,102 @@ const submitCreditNote = () => {
                 </div>
             </div>
         </div>
+
+        <Dialog :open="showEditModal" @update:open="(val) => { showEditModal = val; }">
+            <DialogContent class="sm:max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Edit Invoice — {{ invoice.invoice_number }}</DialogTitle>
+                    <DialogDescription>Update dates, description, line items, discount, tax, and terms.</DialogDescription>
+                </DialogHeader>
+                <form class="space-y-4 mt-2" @submit.prevent="submitEdit">
+                    <div class="grid sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Client *</label>
+                            <select v-model="editForm.client_id" required class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option v-for="c in clients" :key="c.id" :value="c.id">{{ c.name }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Project (Optional)</label>
+                            <select v-model="editForm.project_id" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="">None</option>
+                                <option v-for="p in clientProjects" :key="p.id" :value="p.id">{{ p.project_code }} — {{ p.title }}</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Currency</label>
+                            <select v-model="editForm.currency" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="NGN">NGN</option>
+                                <option value="USD">USD</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-4 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Invoice Date *</label>
+                            <input v-model="editForm.invoice_date" type="date" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Due Date</label>
+                            <input v-model="editForm.due_date" type="date" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Discount</label>
+                            <input v-model="editForm.discount_amount" type="number" step="0.01" min="0" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Tax Rate (%)</label>
+                            <input v-model="editForm.tax_rate" type="number" step="0.01" min="0" max="100" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Description</label>
+                        <input v-model="editForm.description" type="text" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-semibold uppercase">Line Items</label>
+                            <button type="button" class="text-xs font-medium text-orange-600 hover:underline" @click="addItem">+ Add Item</button>
+                        </div>
+                        <div v-for="(item, idx) in editForm.items" :key="idx" class="grid sm:grid-cols-12 gap-2 items-center">
+                            <select
+                                v-model="item.service_id"
+                                class="sm:col-span-3 rounded-md border bg-background px-2 py-1.5 text-xs"
+                                @change="(e) => selectService(idx, (e.target as HTMLSelectElement).value)"
+                            >
+                                <option value="">Custom item</option>
+                                <option v-for="s in services" :key="s.id" :value="s.id">{{ s.name }}</option>
+                            </select>
+                            <input v-model="item.description" type="text" required placeholder="Description" class="sm:col-span-4 rounded-md border bg-background px-2 py-1.5 text-xs" />
+                            <input v-model="item.quantity" type="number" step="0.01" min="0.01" required class="sm:col-span-2 rounded-md border bg-background px-2 py-1.5 text-xs" />
+                            <input v-model="item.unit_price" type="number" step="0.01" min="0" required class="sm:col-span-2 rounded-md border bg-background px-2 py-1.5 text-xs" />
+                            <button type="button" class="sm:col-span-1 text-rose-600 flex justify-center" @click="removeItem(idx)">
+                                <Trash2 class="h-4 w-4" />
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" class="rounded-md border px-4 py-2 text-sm" @click="showEditModal = false">Cancel</button>
+                        <button type="submit" :disabled="editForm.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Delete Invoice"
+            :description="`Are you sure you want to delete ${invoice.invoice_number}? This action cannot be undone.`"
+            confirm-label="Delete"
+            :processing="deleting"
+            @update:open="(val) => { showDeleteDialog = val; }"
+            @confirm="confirmDelete"
+        />
     </AppLayout>
 </template>

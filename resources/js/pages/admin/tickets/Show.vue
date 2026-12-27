@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
+import { Pencil, Trash2 } from '@lucide/vue';
+import { ref } from 'vue';
+import ConfirmDialog from '@/components/ConfirmDialog.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import AppLayout from '@/layouts/AppLayout.vue';
 import type { BreadcrumbItem } from '@/types';
 
@@ -7,6 +17,7 @@ const props = defineProps<{
     ticket: {
         id: number;
         ticket_reference: string;
+        maintenance_contract_id: number | null;
         title: string;
         description: string;
         channel: string;
@@ -25,6 +36,7 @@ const props = defineProps<{
         }>;
     };
     staff: Array<{ id: number; name: string }>;
+    contracts: Array<{ id: number; client_id: number; contract_reference: string; managed_application: string }>;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -56,6 +68,58 @@ const addActivity = () => {
         onSuccess: () => activityForm.reset('notes', 'time_spent_minutes'),
     });
 };
+
+const showEditModal = ref(false);
+
+const editForm = useForm({
+    title: props.ticket.title,
+    description: props.ticket.description,
+    channel: props.ticket.channel,
+    maintenance_contract_id: (props.ticket.maintenance_contract_id ?? '') as number | string,
+    status: props.ticket.status,
+    priority: props.ticket.priority,
+    assigned_to: (props.ticket.assigned_to ?? '') as number | string,
+    resolution_details: props.ticket.resolution_details ?? '',
+});
+
+const openEditModal = () => {
+    editForm.clearErrors();
+    editForm.title = props.ticket.title;
+    editForm.description = props.ticket.description;
+    editForm.channel = props.ticket.channel;
+    editForm.maintenance_contract_id = props.ticket.maintenance_contract_id ?? '';
+    editForm.status = props.ticket.status;
+    editForm.priority = props.ticket.priority;
+    editForm.assigned_to = props.ticket.assigned_to ?? '';
+    editForm.resolution_details = props.ticket.resolution_details ?? '';
+    showEditModal.value = true;
+};
+
+const submitEdit = () => {
+    editForm.patch(`/admin/tickets/${props.ticket.id}`, {
+        preserveScroll: true,
+        onSuccess: () => {
+            form.status = editForm.status;
+            form.priority = editForm.priority;
+            form.assigned_to = editForm.assigned_to;
+            form.resolution_details = editForm.resolution_details;
+            showEditModal.value = false;
+        },
+    });
+};
+
+const showDeleteDialog = ref(false);
+const deleting = ref(false);
+
+const confirmDelete = () => {
+    deleting.value = true;
+    router.delete(`/admin/tickets/${props.ticket.id}`, {
+        onFinish: () => {
+            deleting.value = false;
+            showDeleteDialog.value = false;
+        },
+    });
+};
 </script>
 
 <template>
@@ -63,12 +127,32 @@ const addActivity = () => {
         <Head :title="ticket.ticket_reference" />
 
         <div class="p-6 max-w-5xl space-y-6">
-            <div>
-                <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ ticket.ticket_reference }} &bull; {{ ticket.channel }}</div>
-                <h1 class="text-2xl font-bold tracking-tight">{{ ticket.title }}</h1>
-                <Link :href="`/admin/clients/${ticket.client.id}`" class="text-sm text-muted-foreground hover:underline">
-                    {{ ticket.client.client_code }} — {{ ticket.client.name }}
-                </Link>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="font-mono text-xs font-semibold text-orange-600 uppercase">{{ ticket.ticket_reference }} &bull; {{ ticket.channel }}</div>
+                    <h1 class="text-2xl font-bold tracking-tight">{{ ticket.title }}</h1>
+                    <Link :href="`/admin/clients/${ticket.client.id}`" class="text-sm text-muted-foreground hover:underline">
+                        {{ ticket.client.client_code }} — {{ ticket.client.name }}
+                    </Link>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border px-3 py-2 text-xs font-medium hover:bg-muted"
+                        @click="openEditModal"
+                    >
+                        <Pencil class="h-3.5 w-3.5" />
+                        Edit Details
+                    </button>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1.5 rounded-md border border-rose-500/40 px-3 py-2 text-xs font-medium text-rose-600 hover:bg-rose-500/10"
+                        @click="showDeleteDialog = true"
+                    >
+                        <Trash2 class="h-3.5 w-3.5" />
+                        Delete
+                    </button>
+                </div>
             </div>
 
             <div class="grid lg:grid-cols-12 gap-6">
@@ -144,5 +228,58 @@ const addActivity = () => {
                 </div>
             </div>
         </div>
+
+        <Dialog :open="showEditModal" @update:open="(val) => { showEditModal = val; }">
+            <DialogContent class="sm:max-w-lg">
+                <DialogHeader>
+                    <DialogTitle>Edit Ticket — {{ ticket.ticket_reference }}</DialogTitle>
+                    <DialogDescription>Update the ticket title, description, channel, or linked contract.</DialogDescription>
+                </DialogHeader>
+                <form class="space-y-4 mt-2" @submit.prevent="submitEdit">
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Issue Title *</label>
+                        <input v-model="editForm.title" type="text" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Description *</label>
+                        <textarea v-model="editForm.description" rows="4" required class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Channel</label>
+                            <select v-model="editForm.channel" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="whatsapp">WhatsApp</option>
+                                <option value="phone">Phone Call</option>
+                                <option value="email">Email</option>
+                                <option value="portal">Portal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Linked Contract</label>
+                            <select v-model="editForm.maintenance_contract_id" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="">None</option>
+                                <option v-for="c in contracts" :key="c.id" :value="c.id">{{ c.contract_reference }} — {{ c.managed_application }}</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2">
+                        <button type="button" class="rounded-md border px-4 py-2 text-sm" @click="showEditModal = false">Cancel</button>
+                        <button type="submit" :disabled="editForm.processing" class="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                            Save Changes
+                        </button>
+                    </div>
+                </form>
+            </DialogContent>
+        </Dialog>
+
+        <ConfirmDialog
+            :open="showDeleteDialog"
+            title="Delete Support Ticket"
+            :description="`Are you sure you want to delete ${ticket.ticket_reference}? This action cannot be undone.`"
+            confirm-label="Delete"
+            :processing="deleting"
+            @update:open="(val) => { showDeleteDialog = val; }"
+            @confirm="confirmDelete"
+        />
     </AppLayout>
 </template>

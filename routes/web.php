@@ -168,6 +168,12 @@ Route::prefix('admin')
         Route::get('/quotations/{quotation}', [AdminQuotationController::class, 'show'])
             ->middleware('permission:quotations.view')
             ->name('quotations.show');
+        Route::put('/quotations/{quotation}', [AdminQuotationController::class, 'update'])
+            ->middleware('permission:quotations.update')
+            ->name('quotations.update');
+        Route::delete('/quotations/{quotation}', [AdminQuotationController::class, 'destroy'])
+            ->middleware('permission:quotations.delete')
+            ->name('quotations.destroy');
         Route::patch('/quotations/{quotation}/status', [AdminQuotationController::class, 'updateStatus'])
             ->middleware('permission:quotations.update')
             ->name('quotations.status');
@@ -188,6 +194,12 @@ Route::prefix('admin')
         Route::get('/invoices/{invoice}', [AdminInvoiceController::class, 'show'])
             ->middleware('permission:invoices.view')
             ->name('invoices.show');
+        Route::put('/invoices/{invoice}', [AdminInvoiceController::class, 'update'])
+            ->middleware('permission:invoices.update')
+            ->name('invoices.update');
+        Route::delete('/invoices/{invoice}', [AdminInvoiceController::class, 'destroy'])
+            ->middleware('permission:invoices.cancel')
+            ->name('invoices.destroy');
         Route::post('/invoices/{invoice}/issue', [AdminInvoiceController::class, 'issue'])
             ->middleware('permission:invoices.update')
             ->name('invoices.issue');
@@ -211,6 +223,12 @@ Route::prefix('admin')
         Route::post('/payments', [AdminPaymentController::class, 'store'])
             ->middleware('permission:payments.create')
             ->name('payments.store');
+        Route::put('/payments/{payment}', [AdminPaymentController::class, 'update'])
+            ->middleware('permission:payments.create')
+            ->name('payments.update');
+        Route::delete('/payments/{payment}', [AdminPaymentController::class, 'destroy'])
+            ->middleware('permission:payments.delete')
+            ->name('payments.destroy');
         Route::get('/payments/{payment}/receipt', [AdminPaymentController::class, 'receipt'])
             ->middleware('permission:payments.view')
             ->name('payments.receipt');
@@ -222,6 +240,9 @@ Route::prefix('admin')
         Route::post('/expenses', [AdminExpenseController::class, 'store'])
             ->middleware('permission:expenses.create')
             ->name('expenses.store');
+        Route::put('/expenses/{expense}', [AdminExpenseController::class, 'update'])
+            ->middleware('permission:expenses.update')
+            ->name('expenses.update');
         Route::delete('/expenses/{expense}', [AdminExpenseController::class, 'destroy'])
             ->middleware('permission:expenses.delete')
             ->name('expenses.destroy');
@@ -250,6 +271,9 @@ Route::prefix('admin')
         Route::put('/maintenance/{maintenance}', [AdminMaintenanceController::class, 'update'])
             ->middleware('permission:maintenance.update')
             ->name('maintenance.update');
+        Route::delete('/maintenance/{maintenance}', [AdminMaintenanceController::class, 'destroy'])
+            ->middleware('permission:maintenance.delete')
+            ->name('maintenance.destroy');
         Route::post('/maintenance/{maintenance}/generate-invoice', [AdminMaintenanceController::class, 'generateInvoice'])
             ->middleware('permission:invoices.create')
             ->name('maintenance.generate-invoice');
@@ -283,6 +307,9 @@ Route::prefix('admin')
         Route::put('/saas-subscriptions/{saasSubscription}', [AdminSaasSubscriptionController::class, 'update'])
             ->middleware('permission:saas.update')
             ->name('saas-subscriptions.update');
+        Route::delete('/saas-subscriptions/{saasSubscription}', [AdminSaasSubscriptionController::class, 'destroy'])
+            ->middleware('permission:saas.delete')
+            ->name('saas-subscriptions.destroy');
         Route::post('/saas-subscriptions/{saasSubscription}/onboarding-quotation', [AdminSaasSubscriptionController::class, 'onboardingQuotation'])
             ->middleware('permission:quotations.create')
             ->name('saas-subscriptions.onboarding-quotation');
@@ -312,6 +339,9 @@ Route::prefix('admin')
         Route::patch('/tickets/{ticket}', [AdminSupportTicketController::class, 'update'])
             ->middleware('permission:tickets.update')
             ->name('tickets.update');
+        Route::delete('/tickets/{ticket}', [AdminSupportTicketController::class, 'destroy'])
+            ->middleware('permission:tickets.delete')
+            ->name('tickets.destroy');
         Route::post('/tickets/{ticket}/activities', [AdminSupportTicketController::class, 'storeActivity'])
             ->middleware('permission:tickets.update')
             ->name('tickets.activities.store');

@@ -86,8 +86,7 @@ class Lead extends Model
     public static function generateReferenceNumber(): string
     {
         return DB::transaction(function (): string {
-            $year = now()->format('Y');
-            $prefix = "YUM-LD-{$year}-";
+            $prefix = 'LD-';
 
             $latest = static::withTrashed()
                 ->where('reference_number', 'like', "{$prefix}%")
@@ -99,7 +98,7 @@ class Lead extends Model
                 ? ((int) substr($latest, strlen($prefix))) + 1
                 : 1;
 
-            return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
+            return $prefix.str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
         });
     }
 }

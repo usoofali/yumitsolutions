@@ -56,7 +56,7 @@ class ExpenseController extends Controller
         }
 
         $expense = Expense::query()->create([
-            'expense_reference' => $numberGenerator->next('YUM-EXP'),
+            'expense_reference' => $numberGenerator->next('EXP'),
             'expense_category_id' => $validated['expense_category_id'],
             'description' => $validated['description'],
             'amount' => number_format((float) $validated['amount'], 2, '.', ''),
@@ -76,6 +76,39 @@ class ExpenseController extends Controller
         ]);
 
         return back()->with('success', "Expense {$expense->expense_reference} recorded.");
+    }
+
+    public function update(Request $request, Expense $expense): RedirectResponse
+    {
+        $validated = $request->validate([
+            'expense_category_id' => ['required', 'integer', 'exists:expense_categories,id'],
+            'description' => ['required', 'string', 'max:255'],
+            'amount' => ['required', 'numeric', 'gt:0'],
+            'currency' => ['required', 'string', Rule::in(['NGN', 'USD'])],
+            'expense_date' => ['required', 'date'],
+            'payment_method' => ['required', 'string', Rule::in(['bank_transfer', 'cash', 'card', 'other'])],
+            'vendor' => ['nullable', 'string', 'max:150'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $expense->update([
+            'expense_category_id' => $validated['expense_category_id'],
+            'description' => $validated['description'],
+            'amount' => number_format((float) $validated['amount'], 2, '.', ''),
+            'currency' => $validated['currency'],
+            'expense_date' => $validated['expense_date'],
+            'payment_method' => $validated['payment_method'],
+            'vendor' => $validated['vendor'] ?? null,
+            'notes' => $validated['notes'] ?? null,
+        ]);
+
+        AuditLogger::log('expense.updated', $expense, [
+            'expense_reference' => $expense->expense_reference,
+            'amount' => $expense->amount,
+            'currency' => $expense->currency,
+        ]);
+
+        return back()->with('success', "Expense {$expense->expense_reference} updated.");
     }
 
     public function destroy(Expense $expense): RedirectResponse
