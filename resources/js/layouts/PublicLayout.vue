@@ -198,12 +198,6 @@ const isActive = (href: string) => {
 
                     <div class="hidden xl:flex items-center gap-3 shrink-0">
                         <Link
-                            href="/admin"
-                            class="text-xs font-medium text-slate-500 hover:text-slate-900 whitespace-nowrap transition-colors"
-                        >
-                            Staff Portal
-                        </Link>
-                        <Link
                             href="/contact?type=consultation"
                             class="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shadow-sm hover:bg-slate-800 transition-colors"
                         >
@@ -250,13 +244,6 @@ const isActive = (href: string) => {
                         @click="mobileMenuOpen = false"
                     >
                         Request Consultation
-                    </Link>
-                    <Link
-                        href="/admin"
-                        class="inline-flex items-center justify-center rounded-lg border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700"
-                        @click="mobileMenuOpen = false"
-                    >
-                        Staff Portal
                     </Link>
                 </div>
             </div>
@@ -353,7 +340,15 @@ const isActive = (href: string) => {
 
                 <div class="mt-12 pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
                     <p>&copy; {{ new Date().getFullYear() }} {{ company.company_name }}. All rights reserved.</p>
-                    <p>Engineering Excellence &bull; Security &bull; Long-Term Partnership</p>
+                    <div class="flex items-center gap-4">
+                        <p>Engineering Excellence &bull; Security &bull; Long-Term Partnership</p>
+                        <Link
+                            href="/admin"
+                            class="inline-flex items-center rounded-md border border-slate-700/80 bg-slate-900 px-3 py-1.5 text-xs font-medium text-slate-300 hover:border-orange-500/50 hover:text-white transition-colors"
+                        >
+                            Staff Portal
+                        </Link>
+                    </div>
                 </div>
             </div>
         </footer>
