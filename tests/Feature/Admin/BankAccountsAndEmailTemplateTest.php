@@ -131,3 +131,40 @@ it('auto-attaches default bank account to invoices and renders branded email wit
     expect($html)->toContain('101019644');
     expect($html)->toContain('1801 Main St., Kansas City, MO 64108');
 });
+
+it('embeds the company logo as a CID inline attachment when sending real emails', function (): void {
+    config(['mail.default' => 'array']);
+    app('mailer')->getSymfonyTransport()->flush();
+
+    $client = Client::query()->create([
+        'client_code' => 'YUM-002',
+        'type' => 'organization',
+        'name' => 'CID Verify Org',
+        'email' => 'cid@example.com',
+        'country' => 'Nigeria',
+        'status' => 'active',
+    ]);
+
+    $this->actingAs($this->admin)
+        ->post('/admin/invoices', [
+            'client_id' => $client->id,
+            'invoice_date' => '2026-12-28',
+            'currency' => 'NGN',
+            'tax_rate' => 0,
+            'status' => 'issued',
+            'items' => [['description' => 'Web Portal', 'quantity' => 1, 'unit_price' => 50000]],
+        ])
+        ->assertRedirect();
+
+    $invoice = Invoice::query()->latest('id')->firstOrFail();
+
+    $this->actingAs($this->admin)
+        ->post("/admin/invoices/{$invoice->id}/send-email")
+        ->assertRedirect();
+
+    $sent = app('mailer')->getSymfonyTransport()->messages();
+    expect($sent)->toHaveCount(1);
+
+    $original = $sent[0]->getOriginalMessage();
+    expect($original->getHtmlBody())->toContain('cid:');
+});
