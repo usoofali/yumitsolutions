@@ -86,6 +86,22 @@ const props = defineProps<{
     };
     clients: ClientOption[];
     products: ProductOption[];
+    bankAccounts: Array<{
+        id: number;
+        label: string | null;
+        bank_name: string;
+        account_name: string;
+        account_number: string;
+        account_type: string | null;
+        currency: string;
+        routing_number: string | null;
+        wire_routing_number: string | null;
+        sort_code: string | null;
+        swift_code: string | null;
+        bank_address: string | null;
+        instructions: string | null;
+        is_default: boolean;
+    }>;
 }>();
 
 const page = usePage();
@@ -295,12 +311,19 @@ const showNoticeModal = ref(false);
 const defaultNoticeMessage = () =>
     `Please contact us to confirm your renewal and payment for ${props.subscription.product.name} (${props.subscription.instance_domain || props.subscription.subscription_code}) to ensure uninterrupted service.`;
 
+const defaultBankForSubscription = () => {
+    const match = props.bankAccounts.find((a) => a.currency === props.subscription.currency && a.is_default)
+        ?? props.bankAccounts.find((a) => a.currency === props.subscription.currency);
+    return match ? match.id : '';
+};
+
 const noticeForm = useForm({
     recipient_email: props.subscription.client.email ?? '',
     subject: `Advance Renewal Notice: ${props.subscription.product.name} (${props.subscription.subscription_code})`,
     notice_reason: 'SaaS Subscription Renewal',
     custom_message: defaultNoticeMessage(),
     include_fee_breakdown: true,
+    company_bank_account_id: defaultBankForSubscription() as number | string,
 });
 
 const openNoticeModal = () => {
@@ -310,6 +333,7 @@ const openNoticeModal = () => {
     noticeForm.notice_reason = 'SaaS Subscription Renewal';
     noticeForm.custom_message = defaultNoticeMessage();
     noticeForm.include_fee_breakdown = true;
+    noticeForm.company_bank_account_id = defaultBankForSubscription();
     showNoticeModal.value = true;
 };
 
@@ -329,9 +353,24 @@ const whatsappDigits = computed(() => {
 
 const buildWhatsappUrl = (customText?: string) => {
     if (!whatsappDigits.value) return null;
+    const selectedBank = props.bankAccounts.find((a) => String(a.id) === String(noticeForm.company_bank_account_id));
+    let bankBlock = '';
+    if (selectedBank) {
+        const lines = [
+            `Bank Payment Details (${selectedBank.currency}):`,
+            `Bank: ${selectedBank.bank_name}`,
+            `Account Name: ${selectedBank.account_name}`,
+            `Account Number: ${selectedBank.account_number}`,
+        ];
+        if (selectedBank.account_type) lines.push(`Account Type: ${selectedBank.account_type}`);
+        if (selectedBank.routing_number) lines.push(`ACH Routing: ${selectedBank.routing_number}`);
+        if (selectedBank.wire_routing_number) lines.push(`Wire Routing: ${selectedBank.wire_routing_number}`);
+        if (selectedBank.bank_address) lines.push(`Bank Address: ${selectedBank.bank_address}`);
+        bankBlock = `\n\n${lines.join('\n')}`;
+    }
     const text =
         customText ||
-        `Hello ${props.subscription.client.name}, this is an advance renewal reminder (${noticeForm.notice_reason}) for ${props.subscription.product.name} (${props.subscription.instance_domain || props.subscription.subscription_code}). Next renewal date: ${dateOnly(props.subscription.next_billing_date)}.\n\n${noticeForm.custom_message}`;
+        `Hello ${props.subscription.client.name}, this is an advance renewal reminder (${noticeForm.notice_reason}) for ${props.subscription.product.name} (${props.subscription.instance_domain || props.subscription.subscription_code}). Next renewal date: ${dateOnly(props.subscription.next_billing_date)}.\n\n${noticeForm.custom_message}${bankBlock}`;
     return `https://wa.me/${whatsappDigits.value}?text=${encodeURIComponent(text)}`;
 };
 
@@ -1160,6 +1199,16 @@ const noticeReasonPresets = [
                             rows="4"
                             class="w-full rounded-md border bg-background px-3 py-2 text-sm"
                         />
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Attach Bank Account (Optional)</label>
+                        <select v-model="noticeForm.company_bank_account_id" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                            <option value="">Do not attach bank account details</option>
+                            <option v-for="acc in bankAccounts" :key="acc.id" :value="acc.id">
+                                [{{ acc.currency }}] {{ acc.label || acc.bank_name }} — {{ acc.account_number }} ({{ acc.account_name }}){{ acc.is_default ? ' ★ Default' : '' }}
+                            </option>
+                        </select>
                     </div>
 
                     <label class="inline-flex items-center gap-2 text-xs cursor-pointer">

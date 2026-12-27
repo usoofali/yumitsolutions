@@ -7,6 +7,7 @@ use App\Domain\Finance\InvoiceService;
 use App\Domain\Settings\CompanySettingsService;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\CompanyBankAccount;
 use App\Models\Invoice;
 use App\Models\Project;
 use App\Models\Service;
@@ -39,12 +40,14 @@ class InvoiceController extends Controller
         $clients = Client::query()->where('status', 'active')->orderBy('name')->get(['id', 'client_code', 'name']);
         $projects = Project::query()->orderBy('title')->get(['id', 'client_id', 'project_code', 'title']);
         $services = Service::query()->active()->get(['id', 'name', 'default_price', 'currency']);
+        $bankAccounts = CompanyBankAccount::query()->active()->orderBy('currency')->orderByDesc('is_default')->orderBy('bank_name')->get();
 
         return Inertia::render('admin/invoices/Index', [
             'invoices' => $invoices,
             'clients' => $clients,
             'projects' => $projects,
             'services' => $services,
+            'bankAccounts' => $bankAccounts,
             'filters' => ['status' => $status],
         ]);
     }
@@ -54,6 +57,7 @@ class InvoiceController extends Controller
         $validated = $request->validate([
             'client_id' => ['required', 'integer', 'exists:clients,id'],
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'company_bank_account_id' => ['nullable', 'integer', 'exists:company_bank_accounts,id'],
             'invoice_date' => ['required', 'date'],
             'due_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -83,6 +87,7 @@ class InvoiceController extends Controller
             'client',
             'project',
             'quotation:id,quotation_number',
+            'bankAccount',
             'items',
             'paymentAllocations.payment',
             'creditNotes',
@@ -94,12 +99,14 @@ class InvoiceController extends Controller
             ->get(['id', 'client_code', 'name']);
         $projects = Project::query()->orderBy('title')->get(['id', 'client_id', 'project_code', 'title']);
         $services = Service::query()->active()->get(['id', 'name', 'default_price', 'currency']);
+        $bankAccounts = CompanyBankAccount::query()->active()->orderBy('currency')->orderByDesc('is_default')->orderBy('bank_name')->get();
 
         return Inertia::render('admin/invoices/Show', [
             'invoice' => $invoice,
             'clients' => $clients,
             'projects' => $projects,
             'services' => $services,
+            'bankAccounts' => $bankAccounts,
         ]);
     }
 
@@ -108,6 +115,7 @@ class InvoiceController extends Controller
         $validated = $request->validate([
             'client_id' => ['required', 'integer', 'exists:clients,id'],
             'project_id' => ['nullable', 'integer', 'exists:projects,id'],
+            'company_bank_account_id' => ['nullable', 'integer', 'exists:company_bank_accounts,id'],
             'invoice_date' => ['required', 'date'],
             'due_date' => ['nullable', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -173,7 +181,7 @@ class InvoiceController extends Controller
 
     public function pdf(Invoice $invoice, CompanySettingsService $settingsService): HttpResponse
     {
-        $invoice->load(['client', 'project', 'items']);
+        $invoice->load(['client', 'project', 'bankAccount', 'items']);
 
         $pdf = Pdf::loadView('pdf.invoice', [
             'invoice' => $invoice,

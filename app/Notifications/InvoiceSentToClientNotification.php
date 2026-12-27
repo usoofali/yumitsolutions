@@ -27,7 +27,7 @@ class InvoiceSentToClientNotification extends Notification
 
     public function toMail(object $notifiable): MailMessage
     {
-        $this->invoice->loadMissing(['client', 'items']);
+        $this->invoice->loadMissing(['client', 'items', 'bankAccount']);
         $company = app(CompanySettingsService::class)->all();
 
         $pdfOutput = Pdf::loadView('pdf.invoice', [
@@ -37,16 +37,25 @@ class InvoiceSentToClientNotification extends Notification
 
         $dueDate = $this->invoice->due_date?->format('d M Y') ?? 'Upon receipt';
 
-        return (new MailMessage)
+        $mail = (new MailMessage)
             ->subject("Invoice {$this->invoice->invoice_number} from {$company['company_name']}")
             ->greeting("Hello {$this->invoice->client->name},")
             ->line("Please find attached Invoice **{$this->invoice->invoice_number}**.")
             ->line("Total Payable: **{$this->invoice->currency} ".number_format((float) $this->invoice->total_payable, 2).'**')
             ->line("Outstanding Balance: **{$this->invoice->currency} ".number_format((float) $this->invoice->outstanding_balance, 2).'**')
-            ->line("Due Date: **{$dueDate}**")
+            ->line("Due Date: **{$dueDate}**");
+
+        if ($this->invoice->bankAccount !== null) {
+            $mail->line('**Bank Payment Details:**');
+            foreach ($this->invoice->bankAccount->detailLines() as $item) {
+                $mail->line("{$item['label']}: **{$item['value']}**");
+            }
+        }
+
+        return $mail
             ->when(
                 filled($this->invoice->payment_instructions),
-                fn (MailMessage $mail) => $mail->line("Payment Instructions: {$this->invoice->payment_instructions}"),
+                fn (MailMessage $m) => $m->line("Payment Instructions: {$this->invoice->payment_instructions}"),
             )
             ->attachData($pdfOutput, "{$this->invoice->invoice_number}.pdf", [
                 'mime' => 'application/pdf',

@@ -15,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $client_id
  * @property int|null $project_id
  * @property int|null $quotation_id
+ * @property int|null $company_bank_account_id
  * @property Carbon $invoice_date
  * @property Carbon|null $due_date
  * @property string|null $description
@@ -37,6 +38,7 @@ use Illuminate\Support\Carbon;
     'client_id',
     'project_id',
     'quotation_id',
+    'company_bank_account_id',
     'invoice_date',
     'due_date',
     'description',
@@ -83,6 +85,14 @@ class Invoice extends Model
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    /**
+     * @return BelongsTo<CompanyBankAccount, $this>
+     */
+    public function bankAccount(): BelongsTo
+    {
+        return $this->belongsTo(CompanyBankAccount::class, 'company_bank_account_id');
     }
 
     /**

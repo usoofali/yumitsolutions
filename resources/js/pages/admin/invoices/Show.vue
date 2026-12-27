@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
-import { BellRing, Download, Mail, MessageCircle, Pencil, Trash2 } from '@lucide/vue';
+import { BellRing, Copy, Download, Landmark, Mail, MessageCircle, Pencil, Trash2 } from '@lucide/vue';
 import { computed, ref } from 'vue';
+import { toast } from 'vue-sonner';
 import ConfirmDialog from '@/components/ConfirmDialog.vue';
 import {
     Dialog,
@@ -18,6 +19,7 @@ const props = defineProps<{
         id: number;
         client_id: number;
         project_id: number | null;
+        company_bank_account_id: number | null;
         invoice_number: string;
         invoice_date: string;
         due_date: string | null;
@@ -35,6 +37,21 @@ const props = defineProps<{
         terms_and_conditions: string | null;
         client: { id: number; client_code: string; name: string; email: string | null; whatsapp_number: string | null; phone: string | null };
         quotation?: { id: number; quotation_number: string } | null;
+        bank_account?: {
+            id: number;
+            label: string | null;
+            bank_name: string;
+            account_name: string;
+            account_number: string;
+            account_type: string | null;
+            currency: string;
+            routing_number: string | null;
+            wire_routing_number: string | null;
+            sort_code: string | null;
+            swift_code: string | null;
+            bank_address: string | null;
+            instructions: string | null;
+        } | null;
         items: Array<{
             id: number;
             service_id: number | null;
@@ -53,6 +70,15 @@ const props = defineProps<{
     clients: Array<{ id: number; client_code: string; name: string }>;
     projects: Array<{ id: number; client_id: number; project_code: string; title: string }>;
     services: Array<{ id: number; name: string; default_price: string | null; currency: string }>;
+    bankAccounts: Array<{
+        id: number;
+        label: string | null;
+        bank_name: string;
+        account_name: string;
+        account_number: string;
+        currency: string;
+        is_default: boolean;
+    }>;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -76,12 +102,42 @@ const sendReminder = () => {
     router.post(`/admin/invoices/${props.invoice.id}/send-reminder`);
 };
 
+const formattedBankText = computed(() => {
+    const acc = props.invoice.bank_account;
+    if (!acc) return '';
+    const lines = [
+        `Bank Payment Details (${acc.currency}):`,
+        `Bank: ${acc.bank_name}`,
+        `Account Name: ${acc.account_name}`,
+        `Account Number: ${acc.account_number}`,
+    ];
+    if (acc.account_type) lines.push(`Account Type: ${acc.account_type}`);
+    if (acc.routing_number) lines.push(`ACH Routing: ${acc.routing_number}`);
+    if (acc.wire_routing_number) lines.push(`Wire Routing: ${acc.wire_routing_number}`);
+    if (acc.sort_code) lines.push(`Sort Code: ${acc.sort_code}`);
+    if (acc.swift_code) lines.push(`SWIFT / BIC: ${acc.swift_code}`);
+    if (acc.bank_address) lines.push(`Bank Address: ${acc.bank_address}`);
+    if (acc.instructions) lines.push(`Note: ${acc.instructions}`);
+    return lines.join('\n');
+});
+
+const copyBankDetails = async () => {
+    if (!formattedBankText.value) return;
+    try {
+        await navigator.clipboard.writeText(formattedBankText.value);
+        toast.success('Bank payment details copied to clipboard.', { duration: 3500 });
+    } catch {
+        toast.error('Unable to copy bank details.', { duration: 3500 });
+    }
+};
+
 const whatsappReminderUrl = computed(() => {
     const raw = props.invoice.client.whatsapp_number || props.invoice.client.phone || '';
     const digits = raw.replace(/\D+/g, '');
     if (!digits) return null;
+    const bankSuffix = formattedBankText.value ? `\n\n${formattedBankText.value}` : '';
     const text = encodeURIComponent(
-        `Hello ${props.invoice.client.name}, this is a reminder regarding Invoice ${props.invoice.invoice_number} with outstanding balance ${props.invoice.currency} ${Number(props.invoice.outstanding_balance).toLocaleString()}.`,
+        `Hello ${props.invoice.client.name}, this is a reminder regarding Invoice ${props.invoice.invoice_number} with outstanding balance ${props.invoice.currency} ${Number(props.invoice.outstanding_balance).toLocaleString()}.${bankSuffix}`,
     );
     return `https://wa.me/${digits}?text=${text}`;
 });
@@ -100,6 +156,7 @@ const showEditModal = ref(false);
 const editForm = useForm({
     client_id: props.invoice.client_id,
     project_id: (props.invoice.project_id ?? '') as number | string,
+    company_bank_account_id: (props.invoice.company_bank_account_id ?? '') as number | string,
     invoice_date: props.invoice.invoice_date.slice(0, 10),
     due_date: props.invoice.due_date ? props.invoice.due_date.slice(0, 10) : '',
     description: props.invoice.description ?? '',
@@ -120,6 +177,7 @@ const openEditModal = () => {
     editForm.clearErrors();
     editForm.client_id = props.invoice.client_id;
     editForm.project_id = props.invoice.project_id ?? '';
+    editForm.company_bank_account_id = props.invoice.company_bank_account_id ?? '';
     editForm.invoice_date = props.invoice.invoice_date.slice(0, 10);
     editForm.due_date = props.invoice.due_date ? props.invoice.due_date.slice(0, 10) : '';
     editForm.description = props.invoice.description ?? '';
@@ -298,6 +356,33 @@ const confirmDelete = () => {
                 </div>
             </div>
 
+            <div v-if="invoice.bank_account" class="rounded-xl border bg-card p-5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                    <h2 class="text-sm font-semibold flex items-center gap-2">
+                        <Landmark class="h-4 w-4 text-orange-500" />
+                        Receiving Bank Account ({{ invoice.bank_account.currency }})
+                    </h2>
+                    <button
+                        type="button"
+                        class="inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-xs font-medium hover:bg-muted"
+                        @click="copyBankDetails"
+                    >
+                        <Copy class="h-3.5 w-3.5" />
+                        Copy Account Details
+                    </button>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-2 text-xs">
+                    <div><span class="text-muted-foreground block">Bank Name</span><strong>{{ invoice.bank_account.bank_name }}</strong></div>
+                    <div><span class="text-muted-foreground block">Account Name</span><strong>{{ invoice.bank_account.account_name }}</strong></div>
+                    <div><span class="text-muted-foreground block">Account Number</span><strong class="font-mono">{{ invoice.bank_account.account_number }}</strong></div>
+                    <div v-if="invoice.bank_account.account_type"><span class="text-muted-foreground block">Account Type</span><strong>{{ invoice.bank_account.account_type }}</strong></div>
+                    <div v-if="invoice.bank_account.routing_number"><span class="text-muted-foreground block">ACH Routing</span><strong class="font-mono">{{ invoice.bank_account.routing_number }}</strong></div>
+                    <div v-if="invoice.bank_account.wire_routing_number"><span class="text-muted-foreground block">Wire Routing</span><strong class="font-mono">{{ invoice.bank_account.wire_routing_number }}</strong></div>
+                    <div v-if="invoice.bank_account.swift_code"><span class="text-muted-foreground block">SWIFT / BIC</span><strong class="font-mono">{{ invoice.bank_account.swift_code }}</strong></div>
+                    <div v-if="invoice.bank_account.bank_address" class="sm:col-span-2"><span class="text-muted-foreground block">Bank Address</span><strong>{{ invoice.bank_account.bank_address }}</strong></div>
+                </div>
+            </div>
+
             <div v-if="invoice.payment_allocations.length" class="rounded-xl border bg-card p-6 space-y-3">
                 <h2 class="font-semibold">Payment Allocations</h2>
                 <div v-for="alloc in invoice.payment_allocations" :key="alloc.id" class="flex justify-between text-sm border-b pb-2">
@@ -376,6 +461,16 @@ const confirmDelete = () => {
                             <label class="block text-xs font-medium mb-1">Tax Rate (%)</label>
                             <input v-model="editForm.tax_rate" type="number" step="0.01" min="0" max="100" class="w-full rounded-md border bg-background px-3 py-2 text-sm" />
                         </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-medium mb-1">Receiving Bank Account</label>
+                        <select v-model="editForm.company_bank_account_id" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                            <option value="">None</option>
+                            <option v-for="acc in bankAccounts" :key="acc.id" :value="acc.id">
+                                [{{ acc.currency }}] {{ acc.label || acc.bank_name }} — {{ acc.account_number }} ({{ acc.account_name }}){{ acc.is_default ? ' ★ Default' : '' }}
+                            </option>
+                        </select>
                     </div>
 
                     <div>

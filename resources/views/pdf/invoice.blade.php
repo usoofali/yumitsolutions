@@ -66,6 +66,20 @@
         </table>
     </div>
 
+    @if($invoice->bankAccount)
+        <div class="callout" style="border-left: 3px solid #0f172a;">
+            <strong>Bank Payment Details ({{ $invoice->bankAccount->currency }})</strong>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 9.5px;">
+                @foreach($invoice->bankAccount->detailLines() as $item)
+                    <tr>
+                        <td style="width: 130px; padding: 2px 0; color: #64748b; border: none;">{{ $item['label'] }}:</td>
+                        <td style="padding: 2px 0; color: #0f172a; font-weight: bold; border: none;">{{ $item['value'] }}</td>
+                    </tr>
+                @endforeach
+            </table>
+        </div>
+    @endif
+
     @if($invoice->payment_instructions)
         <div class="callout">
             <strong>Payment Instructions</strong>

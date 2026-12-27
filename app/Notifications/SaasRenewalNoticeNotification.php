@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Domain\Settings\CompanySettingsService;
+use App\Models\CompanyBankAccount;
 use App\Models\SaasSubscription;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -18,6 +19,7 @@ class SaasRenewalNoticeNotification extends Notification
         public readonly ?string $customSubject = null,
         public readonly ?string $customMessage = null,
         public readonly bool $includeFeeBreakdown = false,
+        public readonly ?CompanyBankAccount $bankAccount = null,
     ) {}
 
     /**
@@ -80,6 +82,13 @@ class SaasRenewalNoticeNotification extends Notification
                     $mail->line($line);
                 }
                 $mail->line("**Estimated Total: {$currency} ".number_format($total, 2).'**');
+            }
+        }
+
+        if ($this->bankAccount !== null) {
+            $mail->line('**Bank Payment Details:**');
+            foreach ($this->bankAccount->detailLines() as $item) {
+                $mail->line("{$item['label']}: **{$item['value']}**");
             }
         }
 

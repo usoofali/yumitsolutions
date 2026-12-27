@@ -7,6 +7,7 @@ use App\Domain\Finance\DocumentNumberGenerator;
 use App\Domain\Saas\SaasBillingService;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
+use App\Models\CompanyBankAccount;
 use App\Models\SaasProduct;
 use App\Models\SaasSubscription;
 use App\Notifications\SaasRenewalNoticeNotification;
@@ -92,10 +93,18 @@ class SaasSubscriptionController extends Controller
             ->orderBy('name')
             ->get();
 
+        $bankAccounts = CompanyBankAccount::query()
+            ->active()
+            ->orderBy('currency')
+            ->orderByDesc('is_default')
+            ->orderBy('bank_name')
+            ->get();
+
         return Inertia::render('admin/saas/Show', [
             'subscription' => $saasSubscription,
             'clients' => $clients,
             'products' => $products,
+            'bankAccounts' => $bankAccounts,
         ]);
     }
 
@@ -262,6 +271,7 @@ class SaasSubscriptionController extends Controller
             'notice_reason' => ['nullable', 'string', 'max:150'],
             'custom_message' => ['nullable', 'string', 'max:3000'],
             'include_fee_breakdown' => ['nullable', 'boolean'],
+            'company_bank_account_id' => ['nullable', 'integer', 'exists:company_bank_accounts,id'],
         ]);
 
         $email = filled($validated['recipient_email'] ?? null)
@@ -279,6 +289,9 @@ class SaasSubscriptionController extends Controller
         $customSubject = filled($validated['subject'] ?? null) ? (string) $validated['subject'] : null;
         $customMessage = filled($validated['custom_message'] ?? null) ? (string) $validated['custom_message'] : null;
         $includeFeeBreakdown = $request->boolean('include_fee_breakdown');
+        $bankAccount = ! empty($validated['company_bank_account_id'])
+            ? CompanyBankAccount::query()->find($validated['company_bank_account_id'])
+            : null;
 
         Notification::route('mail', $email)
             ->notify(new SaasRenewalNoticeNotification(
@@ -287,6 +300,7 @@ class SaasSubscriptionController extends Controller
                 customSubject: $customSubject,
                 customMessage: $customMessage,
                 includeFeeBreakdown: $includeFeeBreakdown,
+                bankAccount: $bankAccount,
             ));
 
         $logSubject = $customSubject ?? "SaaS renewal notice sent ({$saasSubscription->subscription_code})";

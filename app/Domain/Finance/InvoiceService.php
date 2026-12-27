@@ -4,6 +4,7 @@ namespace App\Domain\Finance;
 
 use App\Domain\Auth\AuditLogger;
 use App\Domain\Settings\CompanySettingsService;
+use App\Models\CompanyBankAccount;
 use App\Models\CreditNote;
 use App\Models\Invoice;
 use Illuminate\Support\Facades\Auth;
@@ -33,12 +34,16 @@ class InvoiceService
 
         return DB::transaction(function () use ($data, $totals, $prefix): Invoice {
             $status = ($data['status'] ?? 'draft') === 'issued' ? 'issued' : 'draft';
+            $bankAccountId = ! empty($data['company_bank_account_id'])
+                ? (int) $data['company_bank_account_id']
+                : CompanyBankAccount::defaultForCurrency((string) $data['currency'])?->id;
 
             $invoice = Invoice::query()->create([
                 'invoice_number' => $this->numberGenerator->next($prefix),
                 'client_id' => $data['client_id'],
                 'project_id' => $data['project_id'] ?? null,
                 'quotation_id' => $data['quotation_id'] ?? null,
+                'company_bank_account_id' => $bankAccountId,
                 'invoice_date' => $data['invoice_date'],
                 'due_date' => $data['due_date'] ?? null,
                 'description' => $data['description'] ?? null,
@@ -95,6 +100,9 @@ class InvoiceService
             $invoice->update([
                 'client_id' => $data['client_id'],
                 'project_id' => $data['project_id'] ?? null,
+                'company_bank_account_id' => array_key_exists('company_bank_account_id', $data)
+                    ? ($data['company_bank_account_id'] ?: null)
+                    : $invoice->company_bank_account_id,
                 'invoice_date' => $data['invoice_date'],
                 'due_date' => $data['due_date'] ?? null,
                 'description' => $data['description'] ?? null,

@@ -23,6 +23,15 @@ const props = defineProps<{
     clients: Array<{ id: number; client_code: string; name: string }>;
     projects: Array<{ id: number; client_id: number; project_code: string; title: string }>;
     services: Array<{ id: number; name: string; default_price: string | null; currency: string }>;
+    bankAccounts: Array<{
+        id: number;
+        label: string | null;
+        bank_name: string;
+        account_name: string;
+        account_number: string;
+        currency: string;
+        is_default: boolean;
+    }>;
 }>();
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -35,6 +44,7 @@ const showModal = ref(false);
 const form = useForm({
     client_id: '' as number | string,
     project_id: '' as number | string,
+    company_bank_account_id: '' as number | string,
     invoice_date: new Date().toISOString().slice(0, 10),
     due_date: '',
     description: '',
@@ -184,6 +194,16 @@ const confirmDelete = () => {
                                     <option value="USD">USD</option>
                                 </select>
                             </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-medium mb-1">Receiving Bank Account</label>
+                            <select v-model="form.company_bank_account_id" class="w-full rounded-md border bg-background px-3 py-2 text-sm">
+                                <option value="">Auto-select default {{ form.currency }} account</option>
+                                <option v-for="acc in bankAccounts" :key="acc.id" :value="acc.id">
+                                    [{{ acc.currency }}] {{ acc.label || acc.bank_name }} — {{ acc.account_number }} ({{ acc.account_name }}){{ acc.is_default ? ' ★ Default' : '' }}
+                                </option>
+                            </select>
                         </div>
 
                         <div class="grid sm:grid-cols-4 gap-3">

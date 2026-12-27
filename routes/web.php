@@ -411,6 +411,15 @@ Route::prefix('admin')
         Route::post('/settings', [AdminSettingsController::class, 'update'])
             ->middleware('permission:settings.update')
             ->name('settings.update');
+        Route::post('/settings/bank-accounts', [AdminSettingsController::class, 'storeBankAccount'])
+            ->middleware('permission:settings.update')
+            ->name('settings.bank-accounts.store');
+        Route::put('/settings/bank-accounts/{bankAccount}', [AdminSettingsController::class, 'updateBankAccount'])
+            ->middleware('permission:settings.update')
+            ->name('settings.bank-accounts.update');
+        Route::delete('/settings/bank-accounts/{bankAccount}', [AdminSettingsController::class, 'destroyBankAccount'])
+            ->middleware('permission:settings.update')
+            ->name('settings.bank-accounts.destroy');
         Route::get('/settings/letterhead', [AdminSettingsController::class, 'letterheadPdf'])
             ->middleware('permission:settings.view')
             ->name('settings.letterhead');
